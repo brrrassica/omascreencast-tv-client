@@ -28,6 +28,7 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.drawable.BitmapDrawable;
@@ -98,9 +99,13 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
                         return;
                     }
 
-                    // Add a launcher shortcut for this PC (forced, since this is user interaction)
-                    shortcutHelper.createAppViewShortcut(computer, true, getIntent().getBooleanExtra(NEW_PAIR_EXTRA, false));
-                    shortcutHelper.reportComputerShortcutUsed(computer);
+                    // TV launchers do not consume app shortcuts, and recreating
+                    // them on every stream start is pure churn. Keep shortcuts
+                    // for desktop/phone launchers only.
+                    if (!getPackageManager().hasSystemFeature(PackageManager.FEATURE_LEANBACK)) {
+                        shortcutHelper.createAppViewShortcut(computer, true, getIntent().getBooleanExtra(NEW_PAIR_EXTRA, false));
+                        shortcutHelper.reportComputerShortcutUsed(computer);
+                    }
 
                     try {
                         appGridAdapter = new AppGridAdapter(AppView.this,

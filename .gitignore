@@ -45,3 +45,5 @@ app/.externalNativeBuild/
 
 # Prebuilt dependencies
 libs/
+# Local performance data (raw logs, captures)
+metrics/

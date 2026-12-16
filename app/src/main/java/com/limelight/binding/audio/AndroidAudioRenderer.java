@@ -66,34 +66,17 @@ public class AndroidAudioRenderer implements AudioRenderer {
 
     @Override
     public int setup(MoonBridge.AudioConfiguration audioConfiguration, int sampleRate, int samplesPerFrame) {
-        int channelConfig;
-        int bytesPerFrame;
-
-        switch (audioConfiguration.channelCount)
-        {
-            case 2:
-                channelConfig = AudioFormat.CHANNEL_OUT_STEREO;
-                break;
-            case 4:
-                channelConfig = AudioFormat.CHANNEL_OUT_QUAD;
-                break;
-            case 6:
-                channelConfig = AudioFormat.CHANNEL_OUT_5POINT1;
-                break;
-            case 8:
-                // AudioFormat.CHANNEL_OUT_7POINT1_SURROUND isn't available until Android 6.0,
-                // yet the CHANNEL_OUT_SIDE_LEFT and CHANNEL_OUT_SIDE_RIGHT constants were added
-                // in 5.0, so just hardcode the constant so we can work on Lollipop.
-                channelConfig = 0x000018fc; // AudioFormat.CHANNEL_OUT_7POINT1_SURROUND
-                break;
-            default:
-                LimeLog.severe("Decoder returned unhandled channel count");
-                return -1;
+        // 0.1.0 always streams stereo; the surround channel counts were removed
+        // with the rest of the non-TV feature set.
+        if (audioConfiguration.channelCount != 2) {
+            LimeLog.severe("Unexpected channel count "+audioConfiguration.channelCount+"; stereo only build");
+            return -1;
         }
 
-        LimeLog.info("Audio channel config: "+String.format("0x%X", channelConfig));
+        int channelConfig = AudioFormat.CHANNEL_OUT_STEREO;
+        int bytesPerFrame = audioConfiguration.channelCount * samplesPerFrame * 2;
 
-        bytesPerFrame = audioConfiguration.channelCount * samplesPerFrame * 2;
+        LimeLog.info("Audio channel config: "+String.format("0x%X", channelConfig));
 
         // We're not supposed to request less than the minimum
         // buffer size for our buffer, but it appears that we can

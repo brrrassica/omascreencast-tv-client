@@ -7,9 +7,9 @@ import com.limelight.nvstream.av.video.VideoDecoderRenderer;
 public class MoonBridge {
     /* See documentation in Limelight.h for information about these functions and constants */
 
+    // Stereo only in 0.1.0; the TV decoders and the streamlined feature set
+    // have no use for the 5.1/7.1 channel configurations.
     public static final AudioConfiguration AUDIO_CONFIGURATION_STEREO = new AudioConfiguration(2, 0x3);
-    public static final AudioConfiguration AUDIO_CONFIGURATION_51_SURROUND = new AudioConfiguration(6, 0x3F);
-    public static final AudioConfiguration AUDIO_CONFIGURATION_71_SURROUND = new AudioConfiguration(8, 0x63F);
 
     public static final int VIDEO_FORMAT_H264 = 0x0001;
     public static final int VIDEO_FORMAT_H265 = 0x0100;
@@ -344,10 +344,12 @@ public class MoonBridge {
         }
     }
 
+    // Controller feedback paths are removed on the TV build. The C bridge still
+    // registers these methods, so they stay as no-ops rather than being deleted
+    // (a missing method would fail GetStaticMethodID registration and abort
+    // every stream).
+
     public static void bridgeClRumble(short controllerNumber, short lowFreqMotor, short highFreqMotor) {
-        if (connectionListener != null) {
-            connectionListener.rumble(controllerNumber, lowFreqMotor, highFreqMotor);
-        }
     }
 
     public static void bridgeClConnectionStatusUpdate(int connectionStatus) {
@@ -363,21 +365,12 @@ public class MoonBridge {
     }
 
     public static void bridgeClRumbleTriggers(short controllerNumber, short leftTrigger, short rightTrigger) {
-        if (connectionListener != null) {
-            connectionListener.rumbleTriggers(controllerNumber, leftTrigger, rightTrigger);
-        }
     }
 
     public static void bridgeClSetMotionEventState(short controllerNumber, byte eventType, short sampleRateHz) {
-        if (connectionListener != null) {
-            connectionListener.setMotionEventState(controllerNumber, eventType, sampleRateHz);
-        }
     }
 
     public static void bridgeClSetControllerLED(short controllerNumber, byte r, byte g, byte b) {
-        if (connectionListener != null) {
-            connectionListener.setControllerLED(controllerNumber, r, g, b);
-        }
     }
 
     public static void setupBridge(VideoDecoderRenderer videoRenderer, AudioRenderer audioRenderer, NvConnectionListener connectionListener) {
@@ -406,40 +399,11 @@ public class MoonBridge {
 
     public static native void interruptConnection();
 
-    public static native void sendMouseMove(short deltaX, short deltaY);
-
-    public static native void sendMousePosition(short x, short y, short referenceWidth, short referenceHeight);
-
-    public static native void sendMouseMoveAsMousePosition(short deltaX, short deltaY, short referenceWidth, short referenceHeight);
-
-    public static native void sendMouseButton(byte buttonEvent, byte mouseButton);
-
-    public static native void sendMultiControllerInput(short controllerNumber,
-                                    short activeGamepadMask, int buttonFlags,
-                                    byte leftTrigger, byte rightTrigger,
-                                    short leftStickX, short leftStickY,
-                                    short rightStickX, short rightStickY);
-
-    public static native int sendTouchEvent(byte eventType, int pointerId, float x, float y, float pressure,
-                                            float contactAreaMajor, float contactAreaMinor, short rotation);
-
-    public static native int sendPenEvent(byte eventType, byte toolType, byte penButtons, float x, float y,
-                                          float pressure, float contactAreaMajor, float contactAreaMinor,
-                                          short rotation, byte tilt);
-
-    public static native int sendControllerArrivalEvent(byte controllerNumber, short activeGamepadMask, byte type, int supportedButtonFlags, short capabilities);
-
-    public static native int sendControllerTouchEvent(byte controllerNumber, byte eventType, int pointerId, float x, float y, float pressure);
-
-    public static native int sendControllerMotionEvent(byte controllerNumber, byte motionType, float x, float y, float z);
-
-    public static native int sendControllerBatteryEvent(byte controllerNumber, byte batteryState, byte batteryPercentage);
+    // Keyboard input is the only inbound path on the TV build; the mouse,
+    // touch, pen and controller send natives were removed with the rest of
+    // the input stack (the C entry points remain in the .so, unused).
 
     public static native void sendKeyboardInput(short keyMap, byte keyDirection, byte modifier, byte flags);
-
-    public static native void sendMouseHighResScroll(short scrollAmount);
-
-    public static native void sendMouseHighResHScroll(short scrollAmount);
 
     public static native void sendUtf8Text(String text);
 
@@ -463,12 +427,6 @@ public class MoonBridge {
     public static native long getEstimatedRttInfo();
 
     public static native String getLaunchUrlQueryParameters();
-
-    public static native byte guessControllerType(int vendorId, int productId);
-
-    public static native boolean guessControllerHasPaddles(int vendorId, int productId);
-
-    public static native boolean guessControllerHasShareButton(int vendorId, int productId);
 
     public static native long allocatePairingContext(String pin, String clientCertPem, String clientKeyPem,
                                                      String uniqueId, String clientDeviceName, String appVersion);
