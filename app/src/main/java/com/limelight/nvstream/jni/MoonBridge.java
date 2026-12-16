@@ -399,40 +399,11 @@ public class MoonBridge {
 
     public static native void interruptConnection();
 
-    public static native void sendMouseMove(short deltaX, short deltaY);
-
-    public static native void sendMousePosition(short x, short y, short referenceWidth, short referenceHeight);
-
-    public static native void sendMouseMoveAsMousePosition(short deltaX, short deltaY, short referenceWidth, short referenceHeight);
-
-    public static native void sendMouseButton(byte buttonEvent, byte mouseButton);
-
-    public static native void sendMultiControllerInput(short controllerNumber,
-                                    short activeGamepadMask, int buttonFlags,
-                                    byte leftTrigger, byte rightTrigger,
-                                    short leftStickX, short leftStickY,
-                                    short rightStickX, short rightStickY);
-
-    public static native int sendTouchEvent(byte eventType, int pointerId, float x, float y, float pressure,
-                                            float contactAreaMajor, float contactAreaMinor, short rotation);
-
-    public static native int sendPenEvent(byte eventType, byte toolType, byte penButtons, float x, float y,
-                                          float pressure, float contactAreaMajor, float contactAreaMinor,
-                                          short rotation, byte tilt);
-
-    public static native int sendControllerArrivalEvent(byte controllerNumber, short activeGamepadMask, byte type, int supportedButtonFlags, short capabilities);
-
-    public static native int sendControllerTouchEvent(byte controllerNumber, byte eventType, int pointerId, float x, float y, float pressure);
-
-    public static native int sendControllerMotionEvent(byte controllerNumber, byte motionType, float x, float y, float z);
-
-    public static native int sendControllerBatteryEvent(byte controllerNumber, byte batteryState, byte batteryPercentage);
+    // Keyboard input is the only inbound path on the TV build; the mouse,
+    // touch, pen and controller send natives were removed with the rest of
+    // the input stack (the C entry points remain in the .so, unused).
 
     public static native void sendKeyboardInput(short keyMap, byte keyDirection, byte modifier, byte flags);
-
-    public static native void sendMouseHighResScroll(short scrollAmount);
-
-    public static native void sendMouseHighResHScroll(short scrollAmount);
 
     public static native void sendUtf8Text(String text);
 
@@ -456,12 +427,6 @@ public class MoonBridge {
     public static native long getEstimatedRttInfo();
 
     public static native String getLaunchUrlQueryParameters();
-
-    public static native byte guessControllerType(int vendorId, int productId);
-
-    public static native boolean guessControllerHasPaddles(int vendorId, int productId);
-
-    public static native boolean guessControllerHasShareButton(int vendorId, int productId);
 
     public static native long allocatePairingContext(String pin, String clientCertPem, String clientKeyPem,
                                                      String uniqueId, String clientDeviceName, String appVersion);
