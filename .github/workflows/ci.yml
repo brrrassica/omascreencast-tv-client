@@ -36,6 +36,10 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          # The runner's ~/.gradle persists across jobs, so the remote Actions
+          # cache only adds a huge upload to every run.
+          cache-disabled: true
 
       - name: Install Android SDK packages
         run: |
