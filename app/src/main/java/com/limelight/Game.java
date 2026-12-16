@@ -1255,10 +1255,6 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     }
 
     @Override
-
-    @SuppressLint("ClickableViewAccessibility")
-
-    @Override
     public void stageStarting(final String stage) {
         runOnUiThread(new Runnable() {
             @Override
