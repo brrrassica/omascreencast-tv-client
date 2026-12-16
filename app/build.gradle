@@ -101,8 +101,26 @@ android {
     namespace 'com.limelight'
 
     defaultConfig {
-        minSdk 21
+        applicationId "com.limelight"
+
+        // 0.1.0 is a TV-only build. Both reference TVs run Android 14 (API 34),
+        // so anything older than Android 11 is untested and unsupported.
+        minSdk 30
         targetSdk 36
+
+        // Both reference TVs are 32-bit only (armeabi-v7a). Ship arm64 too so
+        // the same APK runs on 64-bit TV hardware, but never arm64 alone.
+        ndk {
+            abiFilters "armeabi-v7a", "arm64-v8a"
+        }
+
+        externalNativeBuild {
+            ndkBuild {
+                arguments "PRODUCT_FLAVOR=nonRoot"
+            }
+        }
+
+        buildConfigField "boolean", "ROOT_BUILD", "false"
 
         versionName "12.2"
         versionCode = 315
@@ -111,48 +129,15 @@ android {
         ndk.debugSymbolLevel = 'FULL'
     }
 
-    flavorDimensions.add("root")
-
     buildFeatures {
         buildConfig = true
         resValues = true
-    }
-
-    productFlavors {
-        root {
-            // Android O has native mouse capture, so don't show the rooted
-            // version to devices running O on the Play Store.
-            maxSdk 25
-
-            externalNativeBuild {
-                ndkBuild {
-                    arguments "PRODUCT_FLAVOR=root"
-                }
-            }
-
-            applicationId "com.limelight.root"
-            dimension "root"
-            buildConfigField "boolean", "ROOT_BUILD", "true"
-        }
-
-        nonRoot {
-            externalNativeBuild {
-                ndkBuild {
-                    arguments "PRODUCT_FLAVOR=nonRoot"
-                }
-            }
-
-            applicationId "com.limelight"
-            dimension "root"
-            buildConfigField "boolean", "ROOT_BUILD", "false"
-        }
     }
 
     compileOptions {
         encoding "UTF-8"
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
-        coreLibraryDesugaringEnabled true
     }
 
     lint {
@@ -178,7 +163,6 @@ android {
         debug {
             applicationIdSuffix ".debug"
             resValue "string", "app_label", "Moonlight (Debug)"
-            resValue "string", "app_label_root", "Moonlight (Root Debug)"
         }
         release {
             // To whomever is releasing/using an APK in release mode with
@@ -213,7 +197,6 @@ android {
             // TL;DR: Leave the following line alone!
             applicationIdSuffix ".unofficial"
             resValue "string", "app_label", "Moonlight"
-            resValue "string", "app_label_root", "Moonlight (Root)"
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -231,8 +214,5 @@ android {
 dependencies {
     implementation 'org.jcodec:jcodec:0.2.5'
     implementation 'com.squareup.okhttp3:okhttp:5.5.0'
-    implementation 'org.jmdns:jmdns:3.6.3'
     implementation 'com.github.cgutman:ShieldControllerExtensions:1.0.1'
-
-    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
 }

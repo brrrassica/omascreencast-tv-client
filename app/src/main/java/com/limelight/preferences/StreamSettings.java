@@ -317,6 +317,22 @@ public class StreamSettings extends Activity {
                 category.removePreference(findPreference("checkbox_usb_driver"));
             }
 
+            // TV profile: a leanback device has no touch surface and the host
+            // encodes SDR only, so touching the HDR toggle can only confuse.
+            if (getActivity().getPackageManager().hasSystemFeature(PackageManager.FEATURE_LEANBACK)) {
+                PreferenceCategory inputCategory =
+                        (PreferenceCategory) findPreference("category_input_settings");
+                inputCategory.removePreference(findPreference("checkbox_touchscreen_trackpad"));
+                PreferenceCategory advancedCategory =
+                        (PreferenceCategory) findPreference("category_advanced_settings");
+                advancedCategory.removePreference(findPreference("checkbox_enable_hdr"));
+                PreferenceCategory oscCategory =
+                        (PreferenceCategory) findPreference("category_onscreen_controls");
+                if (oscCategory != null) {
+                    screen.removePreference(oscCategory);
+                }
+            }
+
             // Remove PiP mode on devices pre-Oreo, where the feature is not available (some low RAM devices),
             // and on Fire OS where it violates the Amazon App Store guidelines for some reason.
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
