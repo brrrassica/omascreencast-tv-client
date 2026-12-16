@@ -1138,8 +1138,10 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         }
 
         // Handle a synthetic back button event that some Android OS versions
-        // create as a result of a right-click. There is no mouse input on TV,
-        // so treat it as the back key and finish the activity.
+        // create as a result of a right-click. There is no mouse input on the
+        // TV build, so consume it rather than forwarding a stray BACK to the
+        // host. The real remote BACK key arrives from SOURCE_KEYBOARD and
+        // still exits through normal back handling.
         int eventSource = event.getSource();
         if ((eventSource == InputDevice.SOURCE_MOUSE ||
                 eventSource == InputDevice.SOURCE_MOUSE_RELATIVE) &&
