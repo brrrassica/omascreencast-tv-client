@@ -344,10 +344,12 @@ public class MoonBridge {
         }
     }
 
+    // Controller feedback paths are removed on the TV build. The C bridge still
+    // registers these methods, so they stay as no-ops rather than being deleted
+    // (a missing method would fail GetStaticMethodID registration and abort
+    // every stream).
+
     public static void bridgeClRumble(short controllerNumber, short lowFreqMotor, short highFreqMotor) {
-        if (connectionListener != null) {
-            connectionListener.rumble(controllerNumber, lowFreqMotor, highFreqMotor);
-        }
     }
 
     public static void bridgeClConnectionStatusUpdate(int connectionStatus) {
@@ -363,21 +365,12 @@ public class MoonBridge {
     }
 
     public static void bridgeClRumbleTriggers(short controllerNumber, short leftTrigger, short rightTrigger) {
-        if (connectionListener != null) {
-            connectionListener.rumbleTriggers(controllerNumber, leftTrigger, rightTrigger);
-        }
     }
 
     public static void bridgeClSetMotionEventState(short controllerNumber, byte eventType, short sampleRateHz) {
-        if (connectionListener != null) {
-            connectionListener.setMotionEventState(controllerNumber, eventType, sampleRateHz);
-        }
     }
 
     public static void bridgeClSetControllerLED(short controllerNumber, byte r, byte g, byte b) {
-        if (connectionListener != null) {
-            connectionListener.setControllerLED(controllerNumber, r, g, b);
-        }
     }
 
     public static void setupBridge(VideoDecoderRenderer videoRenderer, AudioRenderer audioRenderer, NvConnectionListener connectionListener) {

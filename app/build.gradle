@@ -214,5 +214,4 @@ android {
 dependencies {
     implementation 'org.jcodec:jcodec:0.2.5'
     implementation 'com.squareup.okhttp3:okhttp:5.5.0'
-    implementation 'com.github.cgutman:ShieldControllerExtensions:1.0.1'
 }
