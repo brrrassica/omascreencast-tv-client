@@ -87,9 +87,10 @@ LOCAL_C_INCLUDES := $(LOCAL_PATH)/moonlight-common-c/enet/include \
 
 LOCAL_CFLAGS := -DHAS_SOCKLEN_T=1 -DLC_ANDROID -DHAVE_CLOCK_GETTIME=1
 
-ifeq ($(NDK_DEBUG),1)
-LOCAL_CFLAGS += -DLC_DEBUG
-endif
+# Upstream debug builds define LC_DEBUG, which turns on validation asserts and
+# FEC validation mode. Those abort (SIGABRT) on hosts whose audio FEC headers
+# deviate from GFE's canonical values, so shipped builds of every type must
+# use the upstream release behavior instead.
 
 LOCAL_LDLIBS := -llog
 
