@@ -1367,8 +1367,18 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                // The connection attempt is over regardless of the failure details
-                connecting = false;
+                // Do NOT clear `connecting` here. stopConnection()'s guard is
+                // `if (connecting || connected)`, and a termination can arrive between
+                // conn.start() (surfaceChanged set connecting=true) and connectionStarted()
+                // (which sets connected=true). Clearing the flag first left both flags false
+                // and skipped conn.stop(), which is the only path that releases
+                // NvConnection.connectionAllowed -- so every later stream start in this
+                // process blocked forever on the semaphore. stopConnection() clears both
+                // flags itself after evaluating its guard, so the release path always runs
+                // for a live connection. Every path that can reach this runnable with
+                // displayedFailureDialog already set (stageFailed, onStop) has already
+                // cleared both flags and stopped the connection, so skipping the
+                // stopConnection() call below in that case cannot leak the semaphore.
 
                 // Let the display go to sleep now
                 getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
