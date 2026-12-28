@@ -3,7 +3,6 @@
     <!-- PC view menu entries -->
     <string name="pcview_menu_app_list">Посмотреть список игр</string>
     <string name="pcview_menu_pair_pc">Создать пару с ПК</string>
-    <string name="pcview_menu_unpair_pc">Разорвать пару</string>
     <string name="pcview_menu_send_wol">Отправить Wake-On-LAN запрос</string>
     <string name="pcview_menu_delete_pc">Удалить ПК</string>
     <!-- Network test strings -->
@@ -26,14 +25,9 @@
     <!-- WOL messages -->
     <string name="wol_pc_online">Компьютер в сети</string>
     <string name="wol_no_mac">Невозможно разбудить компьютер, поскольку нет сохраненного MAC-адреса</string>
-    <string name="wol_waking_pc">Пробуждение ПК…</string>
     <string name="wol_waking_msg">Пробуждение ПК может занять несколько секунд. Если этого не происходит, удостоверьтесь что Wake-On-LAN настроен правильно.</string>
     <string name="wol_fail">Ошибка при отправке Wake-On-LAN пакетов</string>
     <!-- Unpair messages -->
-    <string name="unpairing">Разрыв пары…</string>
-    <string name="unpair_success">Разрыв пары закончился успешно</string>
-    <string name="unpair_fail">Разрыв пары не удался</string>
-    <string name="unpair_error">Устройство не было спарено</string>
     <!-- Errors -->
     <string name="error_pc_offline">Компьютер выключен или находится не в сети</string>
     <string name="error_manager_not_running">Сервис ComputerManager не запущен. Пожалуйста, подождите несколько секунд или перезапустите приложение.</string>
@@ -61,12 +55,8 @@
     <string name="applist_menu_resume">Возобновить сессию</string>
     <string name="applist_menu_quit">Выйти из сессии</string>
     <string name="applist_menu_quit_and_start">Выйти из текущей игры и запустить</string>
-    <string name="applist_menu_cancel">Отмена</string>
-    <string name="applist_menu_tv_channel">Добавить в канал</string>
     <string name="applist_refresh_title">Список приложений</string>
     <string name="applist_refresh_msg">Обновление приложений…</string>
-    <string name="applist_refresh_error_title">Ошибка</string>
-    <string name="applist_refresh_error_msg">Ошибка при получении списка приложений</string>
     <string name="applist_quit_app">Выход из</string>
     <string name="applist_quit_success">Выход произошёл успешно из</string>
     <string name="applist_quit_fail">Ошибка при выходе</string>
@@ -89,16 +79,6 @@
     <string name="title_checkbox_disable_warnings">Отключить сообщения с предупреждениями</string>
     <string name="summary_checkbox_disable_warnings">Выключить экранные предупреждения о соединении во время трансляции</string>
     <string name="category_audio_settings">Аудио настройки</string>
-    <string name="title_audio_config_list">Настройка объёмного звука</string>
-    <string name="summary_audio_config_list">Включить объёмный звук 5.1 или 7.1 для систем домашнего кинотеатра</string>
-    <string name="title_checkbox_multi_controller">Поддержка нескольких контроллеров</string>
-    <string name="summary_checkbox_multi_controller">Когда отключена, все контроллеры определяются как один</string>
-    <string name="title_seekbar_deadzone">Регулировать мёртвую зону аналогового стика</string>
-    <string name="suffix_seekbar_deadzone">%</string>
-    <string name="title_checkbox_xb1_driver">Драйвер контроллеров Xbox 360/One</string>
-    <string name="summary_checkbox_xb1_driver">Включить встроенный USB драйвер для устройств без собственной поддержки контроллеров Xbox</string>
-    <string name="title_checkbox_flip_face_buttons">Перевернуть кнопки A/B и X/Y</string>
-    <string name="summary_checkbox_flip_face_buttons">Меняет местами кнопки A/B и X/Y на геймпадах и экранных кнопках</string>
     <string name="category_ui_settings">Настройки интерфейса</string>
     <string name="title_language_list">Язык</string>
     <string name="summary_language_list">Язык, который будет использоваться в Omascreencast</string>
@@ -112,13 +92,6 @@
     <string name="category_advanced_settings">Расширенные настройки</string>
     <string name="title_video_format">Изменить настройки кодека</string>
     <string name="summary_video_format">Новые кодеки могут снизить требования к пропускной способности видео, если ваше устройство их поддерживает. Выбор кодека можно игнорировать, если он не поддерживается ПО хоста или графическим процессором.</string>
-    <string name="category_on_screen_controls_settings">Настройки экранных кнопок</string>
-    <string name="title_checkbox_show_onscreen_controls">Показывать экранные кнопки</string>
-    <string name="summary_checkbox_show_onscreen_controls">Отображать оверлей виртуального контроллера на сенсорном экране</string>
-    <string name="title_only_l3r3">Показывать только L3 и R3</string>
-    <string name="summary_only_l3r3">Скрывать все экранные кнопки кроме L3 и R3</string>
-    <string name="summary_osc_opacity">Сделать экранные кнопки более/менее прозрачными</string>
-    <string name="dialog_title_osc_opacity">Изменить прозрачность</string>
     <string name="scut_deleted_pc">ПК удалён</string>
     <string name="scut_not_paired">ПК не сопряжён</string>
     <string name="help_loading_title">Просмотр помощи</string>
@@ -130,46 +103,22 @@
     <string name="message_decoding_error">Omascreencast произошел сбой из-за несовместимости с видеодекодером этого устройства. Попробуйте изменить настройки потоковой передачи, если сбои продолжаются.</string>
     <string name="title_decoding_reset">Настройки видео были сброшены</string>
     <string name="message_decoding_reset">Видео декодер Вашего устройства давал сбои с выбранными настройками. Настройки трансляции были сброшены до значений по умолчанию.</string>
-    <string name="error_usb_prohibited">USB доступ запрещён администратором устройства. Проверьте настройки Knox или MDM.</string>
     <string name="addpc_wrong_sitelocal">Адрес указан неверно. Вы должны ввести публичный IP-адрес Вашего роутера для передачи через интернет.</string>
     <string name="title_checkbox_enable_pip">Включить просмотр в режиме \"Картинка в картинке\"</string>
     <string name="summary_checkbox_enable_pip">Позволяет просматривать трансляцию (но не управлять ей) во время работы в других приложениях</string>
-    <string name="title_checkbox_usb_bind_all">Переопределить поддержку контроллеров Android</string>
-    <string name="summary_checkbox_usb_bind_all">Заставляет USB драйвер Omascreencast взять на себя работу со всеми поддерживаемыми Xbox геймпадами</string>
-    <string name="title_checkbox_mouse_emulation">Эмуляция мыши на геймпаде</string>
-    <string name="summary_checkbox_mouse_emulation">Долгое нажатие кнопки Start переключит геймпад в режим мыши</string>
-    <string name="title_reset_osc">Сбросить схему расположения экранных кнопок</string>
-    <string name="summary_reset_osc">Возвращает все экранные элементы управления к их расположениям по умолчанию</string>
-    <string name="dialog_title_reset_osc">Сбросить схему</string>
-    <string name="dialog_text_reset_osc">Вы уверены что хотите удалить сохраненную схему расположения кнопок?</string>
-    <string name="toast_reset_osc_success">Экранные элементы управления возвращены к положениям по умолчанию</string>
-    <string name="title_disable_frame_drop">Никогда не пропускать кадры</string>
-    <string name="summary_disable_frame_drop">Может уменьшить микрозависания на некоторых устройствах, но также увеличить задержку</string>
-    <string name="title_enable_hdr">Включить HDR (Экспериментально)</string>
-    <string name="summary_enable_hdr">Потоковая передача с HDR, когда игра и графический процессор ПК поддерживают эту функцию. Для HDR требуется графический процессор с поддержкой кодирования HEVC Main 10.</string>
     <string name="title_enable_post_stream_toast">Показывать отчёт о задержке после трансляции</string>
     <string name="summary_enable_post_stream_toast">Отобразить сообщение с информацией о задержке после окончания трансляции</string>
-    <string name="title_checkbox_vibrate_osc">Включить вибрацию</string>
     <string name="title_fps_list">Частота кадров</string>
     <string name="applist_menu_details">Посмотреть детали</string>
     <string name="applist_menu_scut">Создать ярлык</string>
-    <string name="category_input_settings">Настройки ввода</string>
-    <string name="title_checkbox_touchscreen_trackpad">Использовать сенсор как тачпад</string>
-    <string name="summary_checkbox_touchscreen_trackpad">Если включено, сенсор выступает в роли тачпада. Если отключено, сенсор напрямую контролирует курсор мыши.</string>
     <string name="delete_pc_msg">Вы уверены что хотите удалить этот ПК?</string>
     <string name="pcview_menu_details">Посмотреть детали</string>
     <string name="poor_connection_msg">Слабое соединение с ПК</string>
     <string name="title_details">Детали</string>
     <string name="title_enable_perf_overlay">Включить отображение статистики</string>
     <string name="title_unlock_fps">Показать неподдерживаемые настройки частоты кадров</string>
-    <string name="applist_details_id">ID приложения:</string>
-    <string name="title_checkbox_vibrate_fallback">Эмуляция виброотдачи</string>
-    <string name="summary_checkbox_vibrate_osc">Вибрировать устройство для эмуляции виброотдачи при экранном управлении</string>
-    <string name="summary_checkbox_vibrate_fallback">Вибрировать устройство для эмуляции виброотдачи для геймпадов без поддержки вибрации</string>
-    <string name="summary_checkbox_mouse_nav_buttons">Включение этой опции может привести к неправильной работе правой кнопки мыши на некоторых устройствах</string>
     <string name="scut_pc_not_found">ПК не найден</string>
     <string name="unable_to_pin_shortcut">Текущий лаунчер не позволяет создавать закреплённые ярлыки.</string>
-    <string name="title_checkbox_mouse_nav_buttons">Включить кнопки вперед и назад для мыши</string>
     <string name="slow_connection_msg">Медленное подключение к ПК
 \nСнизьте битрейт</string>
     <string name="summary_unlock_fps">Трансляция со скоростью 90 или 120 кадров в секунду может уменьшить задержку на устройствах высокого класса, но может вызвать задержки или сбой на устройствах без поддержки этого функционала</string>
@@ -182,14 +131,12 @@
     <string name="summary_fps_list">Увеличение для более плавного видео потока. Уменьшите для лучшей производительности на более слабых устройствах.</string>
     <string name="scut_invalid_uuid">Указанный ПК недействителен</string>
     <string name="scut_invalid_app_id">Указанное приложение недействительно</string>
-    <string name="suffix_osc_opacity">%</string>
     <string name="suffix_seekbar_bitrate_mbps">Мбит/с</string>
     <string name="applist_menu_hide_app">Скрыть приложение</string>
     <string name="pcview_menu_test_network">Тестовое подключение к сети</string>
     <string name="pcview_menu_header_unknown">Обновление</string>
     <string name="pcview_menu_header_offline">Не в сети</string>
     <string name="pcview_menu_header_online">В сети</string>
-    <string name="title_osc_opacity">Изменить прозрачность экранных элементов управления</string>
     <string name="check_ports_msg">Проверьте свой брандмауэр и правила переадресации портов для порта(ов):</string>
     <string name="early_termination_error">При запуске потока на вашем хост-компьютере что-то пошло не так.
 \n
@@ -220,7 +167,6 @@
     <string name="pacing_balanced">Сбалансированно</string>
     <string name="pacing_smoothness">Предпочтительно наиболее плавное видео (может значительно увеличить задержку)</string>
     <string name="title_checkbox_enable_audiofx">Включить поддержку системного эквалайзера</string>
-    <string name="summary_checkbox_absolute_mouse_mode">Может сделать движения мыши естественней для удаленного рабочего стола, но несовместимо с большинством игр.</string>
     <string name="summary_checkbox_reduce_refresh_rate">Сниженная частота обновления может экономить батарею за счет дополнительной задержки видео</string>
     <string name="resolution_prefix_native_landscape">(Горизонтальный)</string>
     <string name="fps_60">60 FPS</string>
@@ -230,21 +176,12 @@
 \n
 \nПопробуйте выключить HDR, изменить разрешение стрима или разрешение экрана на хост-ПК.</string>
     <string name="summary_checkbox_enable_audiofx">Позволяет работать аудио эффектам во время стрима, но может увеличить задержку звука</string>
-    <string name="title_setup_guide">Инструкция по настройке</string>
-    <string name="summary_setup_guide">Посмотреть инструкцию о том как настроить ваш ПК для стриминга</string>
-    <string name="title_troubleshooting">Руководство по устранению неполадок</string>
     <string name="summary_frame_pacing">Укажите, как сбалансировать задержку и плавность видеосигнала</string>
-    <string name="summary_privacy_policy">Посмотреть политику конфиденциальности Omascreencast</string>
-    <string name="title_privacy_policy">Политика конфиденциальности</string>
     <string name="resolution_360p">360p</string>
     <string name="resolution_1080p">1080p</string>
     <string name="resolution_1440p">1440p</string>
-    <string name="summary_troubleshooting">Посмотрите советы по обнаружению и устранению проблем</string>
-    <string name="category_help">Помощь</string>
     <string name="resolution_720p">720p</string>
     <string name="resolution_prefix_native_portrait">(Портретный)</string>
-    <string name="summary_seekbar_deadzone">Некоторые игры могут принудительно увеличить мёртвую зону вместо указанной в Omascreencast.</string>
-    <string name="title_checkbox_absolute_mouse_mode">Режим удалённого рабочего стола для мыши</string>
     <string name="title_checkbox_reduce_refresh_rate">Разрешить снижение частоты обновления</string>
     <string name="resolution_4k">4K</string>
     <string name="fps_30">30 FPS</string>
@@ -253,28 +190,14 @@
     <string name="resolution_480p">480p</string>
     <string name="fps_suffix_fps">FPS</string>
     <string name="title_native_fps_dialog">Встроенное предупреждение о FPS</string>
-    <string name="category_gamepad_settings">Настройки геймпада</string>
-    <string name="title_seekbar_vibrate_fallback_strength">Отрегулируйте интенсивность эмулируемой вибрации</string>
-    <string name="suffix_seekbar_vibrate_fallback_strength">%</string>
     <string name="title_full_range">Принудительное полнодиапазонное видео (Экспериментальное)</string>
     <string name="summary_full_range">Это приведет к потере детализации в светлых и темных областях, если ваше устройство не отображает видеоконтент в полном диапазоне должным образом.</string>
-    <string name="toast_controller_type_changed">Тип геймпада может быть изменен из-за эмуляции датчика движения</string>
     <string name="videoformat_av1always">Предпочитать AV1 (Экспериментальный)</string>
-    <string name="title_analog_scrolling">Использовать аналоговый джойстик для прокрутки</string>
     <string name="analogscroll_right">Правый аналоговый джойстик</string>
     <string name="pair_pairing_help">Если на вашем хост-ПК установлен Sunshine, перейдите в веб-интерфейс Sunshine и введите PIN-код.</string>
     <string name="error_code_prefix">Код ошибки:</string>
     <string name="perf_overlay_hostprocessinglatency">Задержка обработки хоста мин/макс/среднее: %1$.1f/%2$.1f/%3$.1f мс</string>
-    <string name="summary_seekbar_vibrate_fallback_strength">Увеличьте или уменьшите интенсивность вибрации на вашем устройстве</string>
-    <string name="summary_checkbox_gamepad_touchpad_as_mouse">Заставляет ввод с сенсорной панели геймпада управлять мышью хоста, даже при эмуляции геймпада с помощью тачпада.</string>
-    <string name="title_checkbox_gamepad_motion_sensors">Разрешить использование датчиков движения геймпада</string>
-    <string name="title_checkbox_gamepad_touchpad_as_mouse">Всегда управлять мышью с помощью тачпада</string>
-    <string name="title_checkbox_gamepad_motion_fallback">Эмулировать поддержку датчика движения геймпада</string>
-    <string name="summary_checkbox_gamepad_motion_sensors">Позволяет поддерживаемым хостам запрашивать данные датчиков движения при эмуляции геймпада с датчиками движения. Отключение может немного снизить энергопотребление и использование сети, если датчики движения не используются в игре.</string>
-    <string name="summary_checkbox_gamepad_motion_fallback">Использует встроенные датчики движения вашего устройства, если датчики геймпада не поддерживаются подключенным геймпадом или версией Android.
-\nПримечание. Включение этой опции может привести к тому, что ваш геймпад будет отображаться на хосте как контроллер PlayStation.</string>
     <string name="videoformat_h264always">Предпочитать H.264</string>
-    <string name="summary_analog_scrolling">Выбрать аналоговый джойстик для прокрутки в режиме эмуляции мыши</string>
     <string name="analogscroll_none">Нет (оба джойстика перемещают мышь)</string>
     <string name="analogscroll_left">Левый аналоговый джойстик</string>
     <string name="pcview_menu_eol">Уведомление об окончании срока службы хоста потоковой передачи</string>

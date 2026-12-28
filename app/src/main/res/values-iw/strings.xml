@@ -4,7 +4,6 @@
     <string name="scut_not_paired">מחשב לא מצורף</string>
     <string name="help_loading_msg">טוען עמוד עזרה…</string>
     <string name="pcview_menu_header_online">פעיל</string>
-    <string name="pcview_menu_unpair_pc">הסר אימות</string>
     <string name="pcview_menu_details">הראה פרטים</string>
     <string name="nettest_text_waiting">מונלייט בודק את הרשת שלך ובודק אם ישנם פורטים הכרחיים חסומים
 \n
@@ -38,10 +37,6 @@
     <string name="pair_fail">חיבור נכשל</string>
     <string name="wol_pc_online">מחשב פעיל</string>
     <string name="wol_fail">נכשל לשלוח פקודת Wake-On-LAN</string>
-    <string name="unpairing">מנתק חיבור…</string>
-    <string name="unpair_success">ניתוק הושלם</string>
-    <string name="unpair_fail">ניתוק נכשל</string>
-    <string name="unpair_error">המחשב לא חובר</string>
     <string name="error_pc_offline">המחשב לא פעיל</string>
     <string name="error_unknown_host">נכשל לאתר את המארח</string>
     <string name="title_decoding_error">מפענח וידיאו קרס</string>
@@ -64,7 +59,6 @@
     <string name="applist_menu_scut">צור קיצור דרך</string>
     <string name="applist_quit_app">יוצא</string>
     <string name="applist_quit_success">יציאה הושלמה בהצלחה</string>
-    <string name="applist_details_id">מספר אפליקציה:</string>
     <string name="title_add_pc">הוספת מחשב ידנית</string>
     <string name="addpc_enter_ip">חייב להכניס כתובת IP</string>
     <string name="category_basic_settings">הגדרות בסיסיות</string>
@@ -78,11 +72,9 @@
     <string name="pairing">מאמת…</string>
     <string name="pair_pc_ingame">מחשב באמצע משחק. נא לצאת מהמשחק לפני ביצוע חיבור.</string>
     <string name="pair_already_in_progress">פעולת החיבור מתבצעת</string>
-    <string name="wol_waking_pc">מעיר מחשב…</string>
     <string name="error_manager_not_running">שירות \"ניהול-מחשב\" לא פעיל. אנא חכה כמה שניות להפעלה מחדש של האפליקציה.</string>
     <string name="title_decoding_reset">הגדרות וידיאו אופסו</string>
     <string name="error_404">GFE החזיר שגיאת 404. אנא וודא שהמחשב עם כרטיס מסך נתמך. שימוש בתוכנת חיבור מרוחק יכולה לגרום לשגיאה זו. נסה להפעיל מחדש את המחשב או להתקין GFE.</string>
-    <string name="error_usb_prohibited">גישה למכשירי USB נעולה על ידי מנהל המחשב. בדוק הגדרות knox או MDM.</string>
     <string name="message_decoding_error">מונלייט קרס עקב אי-תאימות עם המפענח. נסה לשנות את הגדרות ההזרמה אם הקריסות נמשכות.</string>
     <string name="message_decoding_reset">המפענח ממשיך לקרוס בהגדרות הנוכחיות. הגדרות ההזרמה אופסו לברירת המחדל.</string>
     <string name="video_decoder_init_failed">נכשלה טעינת מפענח הוידיאו. המכשיר שלך כנראה אינו תומך ברזולוציה או פריימים לשניה שנבחרו.</string>
@@ -115,13 +107,9 @@
     <string name="applist_menu_hide_app">הסתר אפליקציה</string>
     <string name="perf_overlay_netlatency">מהירות תגובה ממוצעת: %1$d ms (שונות: %2$d ms)</string>
     <string name="applist_menu_quit">הפסק שידור</string>
-    <string name="applist_menu_cancel">בטל</string>
-    <string name="applist_refresh_error_msg">נכשל להשיג רשימת אפליקציות</string>
     <string name="applist_quit_fail">יציאה נכשלה</string>
-    <string name="applist_menu_tv_channel">הוסף לערוץ</string>
     <string name="applist_refresh_title">רשימת אפליקציות</string>
     <string name="applist_refresh_msg">מרענן אפליקציות…</string>
-    <string name="applist_refresh_error_title">שגיאה</string>
     <string name="applist_quit_confirmation">אתה בטוח שאתה רוצה לסגור את האפליקציה הנוכחית\? מידע שלא נשמר ייאבד.</string>
     <string name="msg_add_pc">מתחבר למחשב…</string>
     <string name="addpc_unknown_host">נכשל לאתר כתובת מחשב. נא לוודא שאין שגיאה בכתובת.</string>
@@ -136,7 +124,6 @@
 \n
 \nהמכשיר שלך כנראה ואינו תומך ברזולוציה טבעית.</string>
     <string name="summary_seekbar_bitrate">הגבר לשיפור איכות התמונה. הנמך בכדי לשפר ביצועים על גבי חיבור רשת איטי.</string>
-    <string name="summary_audio_config_list">הפעל קול היקפי בהגדרת 5.1 או 7.1 עבור מערכות קולנוע ביתי</string>
     <string name="summary_checkbox_enable_audiofx">אפשר לאפקטי סאונד לפעול בזמן הזרמה, יגרום להשהיית אודיו</string>
     <string name="conn_hardware_latency">זמן פענוח ממוצע:</string>
     <string name="summary_fps_list">הגבר להזרמת וידיאו חלקה יותר. הנמך לביצועים ויציבות במכשירים חלשים.</string>
@@ -146,10 +133,7 @@
     <string name="resolution_prefix_native">טבעי</string>
     <string name="resolution_prefix_native_fullscreen">טבעי במסך מלא</string>
     <string name="category_audio_settings">הגדרות אודיו</string>
-    <string name="title_audio_config_list">הגדרת קול היקפי (Surround sound)</string>
     <string name="title_checkbox_enable_audiofx">הפעל תמיכה באקולייזר</string>
-    <string name="category_input_settings">הגדרות קלט</string>
-    <string name="title_checkbox_touchscreen_trackpad">השתמש במסך מגע כמשטח מגע</string>
 
     <string name="help_page_load_failed">טעינת עמוד העזרה נכשלה. בדקו את חיבור הרשת ונסו שוב.</string>
     <string name="no_apps_found">לא נמצאו אפליקציות במחשב זה</string>
