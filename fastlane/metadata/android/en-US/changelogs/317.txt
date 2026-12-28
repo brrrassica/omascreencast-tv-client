@@ -1,0 +1,1 @@
+0.1.2: fix stream SIGABRT caused by LC_DEBUG in the moonlight-core build; both build types now use release behaviour for the core

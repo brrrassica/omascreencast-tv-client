@@ -1,0 +1,1 @@
+0.1.1: initial Omascreencast TV identity — own application ID (tech.alatcerdas.omascreencast_tv), Omascreencast TV launcher name, and branded icon and TV banner
