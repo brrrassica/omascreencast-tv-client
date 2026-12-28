@@ -15,6 +15,17 @@ ifeq ($(wildcard $(PREBUILT_LIBS_DIR)/libexpat),)
 $(error Missing prebuilt dependencies in $(PREBUILT_LIBS_DIR). Run './gradlew :app:setupDeps' to download them.)
 endif
 
+# setupDeps only populates the prebuilt libs above. The nested moonlight-common-c
+# submodule sources compiled below are fetched by git, so a cold checkout needs
+# BOTH steps before this makefile can build.
+ifeq ($(wildcard $(MY_LOCAL_PATH)/moonlight-common-c/enet/callbacks.c),)
+$(error Missing moonlight-common-c enet submodule sources. Run BOTH './gradlew :app:setupDeps' AND 'git submodule update --init --recursive' before building.)
+endif
+
+ifeq ($(wildcard $(MY_LOCAL_PATH)/moonlight-common-c/nanors/rs.c),)
+$(error Missing moonlight-common-c nanors submodule sources. Run BOTH './gradlew :app:setupDeps' AND 'git submodule update --init --recursive' before building.)
+endif
+
 LOCAL_PATH := $(PREBUILT_LIBS_DIR)/opus
 include $(CLEAR_VARS)
 LOCAL_MODULE := libopus
