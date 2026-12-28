@@ -8,7 +8,7 @@ This build is deliberately narrow: keyboard and remote input only (HDMI-CEC remo
 * HEVC 1080p60 verified on Android TV hardware (~60 FPS, 0% dropped frames)
 * Applies the video mode the host actually committed, so decoder setup and frame pacing match the real stream
 * Built for TV controller navigation: HDMI-CEC remotes and USB keyboards
-* Requires Android 5.0 (API 21) or later; supports 32-bit and 64-bit devices
+* Requires Android 11 (API 30) or later; supports 32-bit and 64-bit devices
 
 '''Pairing'''
 

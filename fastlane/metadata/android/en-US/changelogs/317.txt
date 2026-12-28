@@ -1,1 +1,9 @@
-0.1.2: fix stream SIGABRT caused by LC_DEBUG in the moonlight-core build; both build types now use release behaviour for the core
+0.1.2:
+* Fix stream crash (SIGABRT) in the moonlight-core build
+* Fix crash in Streaming Settings on HDR10 TVs
+* Fix boxart download edge case
+* Fix silent stream-request drop when Game is already open
+* TV focus: visible highlight on grid tiles, grid starts focused
+* Clearer error messages and cancelable loading dialogs
+* Full UI rebrand in all languages
+* Released debug builds no longer log HTTP requests

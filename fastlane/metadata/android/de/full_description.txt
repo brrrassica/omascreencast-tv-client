@@ -6,9 +6,9 @@ Dieser Build ist bewusst schlank: Nur Tastatur- und Fernbedienungseingaben (HDMI
 
 * Streaming über das Moonlight-Protokoll vom Omascreencast-Host (omascreencastd)
 * HEVC 1080p60 auf Android-TV-Hardware verifiziert (~60 FPS, 0% verworfene Frames)
-* Übernimmt den vom Host tatsächlich committeten Videomodus, damit Decoder-Setup und Frame-Pacing zum echten Stream passen
+* Übernimmt den vom Host tatsächlich ausgehandelten Videomodus, damit Decoder-Setup und Frame-Pacing zum echten Stream passen
 * Für TV-Fernbedienungsnavigation gebaut: HDMI-CEC-Fernbedienungen und USB-Tastaturen
-* Ab Android 5.0 (API 21); 32-bit- und 64-bit-Geräte werden unterstützt
+* Ab Android 11 (API 30); 32-bit- und 64-bit-Geräte werden unterstützt
 
 '''Koppeln'''
 
