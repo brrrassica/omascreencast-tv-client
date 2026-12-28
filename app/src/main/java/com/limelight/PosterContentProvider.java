@@ -39,8 +39,9 @@ public class PosterContentProvider extends ContentProvider {
         if (match == BOXART_URI_ID) {
             return openBoxArtFile(uri, mode);
         }
-        return openBoxArtFile(uri, mode);
-
+        // An unmatched URI is not box art, so it is simply a missing file to
+        // the caller rather than something to fall through and open.
+        throw new FileNotFoundException();
     }
 
     public ParcelFileDescriptor openBoxArtFile(Uri uri, String mode) throws FileNotFoundException {
