@@ -21,7 +21,7 @@
     <string name="pcview_menu_send_wol">שלח פקודת \"Wake-On-LAN\"</string>
     <string name="pcview_menu_delete_pc">מחק מחשב</string>
     <string name="pcview_menu_test_network">בדוק חיבור רשת</string>
-    <string name="pcview_menu_eol">סוף פעילות שירות NVIDIA GameStream</string>
+    <string name="pcview_menu_eol">הודעה על סיום הפעילות של מחשב ההזרמה</string>
     <string name="nettest_title_waiting">בודק חיבור רשת</string>
     <string name="nettest_title_done">בדיקת רשת הושלמה</string>
     <string name="nettest_text_inconclusive">בדיקת הרשת לא התבצעה בגלל שאין קישוריות לשרתי הבדיקה של מונלייט. בבקשה בדוק את החיבור לאינטרנט או נסה שוב מאוחר יותר.</string>
@@ -74,7 +74,7 @@
     <string name="wol_waking_msg">ייקחו כמה שניות להפעיל את המחשב. אם הוא לא, אנא וודא שהוא מוגדר נכון לפונקציית Wake-On-LAN.</string>
     <string name="nettest_text_success">הרשת שלך איננה חוסמת את מונלייט, בבקשה בדוק את הגדרות חומת האש במחשב המארח.
 \n
-\nאם אתה מנסה להזרים דרך האינטרנט, אנא התקן את הכל Moonlight Internet Hosting Tool על המחשב והפעל את כלי הבדיקה המצורף בכדי לבדוק את חיבור האינטרנט.</string>
+\nאם אתה מנסה להזרים דרך האינטרנט, אנא התקן את הכל Omascreencast Internet Hosting Tool על המחשב והפעל את כלי הבדיקה המצורף בכדי לבדוק את חיבור האינטרנט.</string>
     <string name="pairing">מאמת…</string>
     <string name="pair_pc_ingame">מחשב באמצע משחק. נא לצאת מהמשחק לפני ביצוע חיבור.</string>
     <string name="pair_already_in_progress">פעולת החיבור מתבצעת</string>
@@ -106,9 +106,7 @@
     <string name="delete_pc_msg">אתה בטוח שאתה רוצה להסיר מחשב זה\?</string>
     <string name="conn_client_latency_hw">מהירות פענוח חומרתי:</string>
     <string name="conn_error_msg">נכשל להפעיל</string>
-    <string name="searching_pc">מחפש מחשבים ברשת המקומית שלך...
-\n
-\nוודא שסאנשיין או GeForce Experience פועלים.</string>
+    <string name="searching_pc">מחפש מחשבים ברשת המקומית שלך...\n\nוודא שמחשב ההזרמה (שירות Omascreencast) פועל ושהטלוויזיה נמצאת באותה רשת.</string>
     <string name="yes">כן</string>
     <string name="no">לא</string>
     <string name="help">עזרה</string>
