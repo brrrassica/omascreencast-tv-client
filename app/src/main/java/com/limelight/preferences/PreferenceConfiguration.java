@@ -196,9 +196,23 @@ public class PreferenceConfiguration {
     }
 
     public static int getDefaultBitrate(String resString, String fpsString) {
-        int width = getWidthFromResolutionString(resString);
-        int height = getHeightFromResolutionString(resString);
-        int fps = Integer.parseInt(fpsString);
+        int width;
+        int height;
+        int fps;
+        try {
+            width = getWidthFromResolutionString(resString);
+            height = getHeightFromResolutionString(resString);
+            fps = Integer.parseInt(fpsString);
+        } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
+            // Corrupted persisted values must not crash readPreferences() (via
+            // getDefaultBitrate(context), which feeds the raw preference strings here) or any
+            // other reader. Treat them like unset data and fall back to the default
+            // resolution/FPS pair.
+            LimeLog.warning("Corrupted resolution/FPS value; using defaults for bitrate");
+            width = getWidthFromResolutionString(DEFAULT_RESOLUTION);
+            height = getHeightFromResolutionString(DEFAULT_RESOLUTION);
+            fps = Integer.parseInt(DEFAULT_FPS);
+        }
 
         // This logic is shamelessly stolen from Moonlight Qt:
         // https://github.com/moonlight-stream/moonlight-qt/blob/master/app/settings/streamingpreferences.cpp
@@ -433,9 +447,28 @@ public class PreferenceConfiguration {
                 resStr = convertFromLegacyResolutionString(resStr);
                 prefs.edit().putString(RESOLUTION_PREF_STRING, resStr).apply();
             }
-            config.width = getWidthFromResolutionString(resStr);
-            config.height = getHeightFromResolutionString(resStr);
-            config.fps = Integer.parseInt(prefs.getString(FPS_PREF_STRING, DEFAULT_FPS));
+            try {
+                config.width = getWidthFromResolutionString(resStr);
+                config.height = getHeightFromResolutionString(resStr);
+            } catch (NumberFormatException | ArrayIndexOutOfBoundsException e) {
+                // A corrupted persisted value must not kill readPreferences(), which runs on
+                // every activity and Game.onCreate (i.e. a startup crash loop). Note that both
+                // helper parse paths can throw here: NumberFormatException from Integer.parseInt
+                // on garbage digits or empty segments ("x1080", "1920x"), and
+                // ArrayIndexOutOfBoundsException from split("x")[1] when there's no separator.
+                // Treat it like unset data and fall back to the default resolution.
+                LimeLog.warning("Resolution preference corrupt; using default resolution");
+                config.width = getWidthFromResolutionString(DEFAULT_RESOLUTION);
+                config.height = getHeightFromResolutionString(DEFAULT_RESOLUTION);
+            }
+            try {
+                config.fps = Integer.parseInt(prefs.getString(FPS_PREF_STRING, DEFAULT_FPS));
+            } catch (NumberFormatException | ClassCastException e) {
+                // Same corrupted-preference protection as the resolution above. ClassCastException
+                // covers a value persisted with the wrong type, mirroring the bitrate handling.
+                LimeLog.warning("FPS preference corrupt; using default FPS");
+                config.fps = Integer.parseInt(DEFAULT_FPS);
+            }
         }
 
         // Migrate legacy preferences to the new locations
