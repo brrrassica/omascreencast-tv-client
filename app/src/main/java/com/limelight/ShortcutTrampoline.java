@@ -56,8 +56,17 @@ public class ShortcutTrampoline extends Activity {
                     // Now make the binder visible
                     managerBinder = localBinder;
 
+                    // onStop() runs on the UI thread and can null the volatile field at any
+                    // moment between a check and a use on this worker thread (check-and-use
+                    // race), so all uses below go through our own local reference to the
+                    // binder (localBinder) rather than re-reading the field. If onStop()
+                    // already tore the binding down, there is nothing left to do.
+                    if (managerBinder == null) {
+                        return;
+                    }
+
                     // Get the computer object
-                    computer = managerBinder.getComputer(uuidString);
+                    computer = localBinder.getComputer(uuidString);
 
                     if (computer == null) {
                         Dialog.displayDialog(ShortcutTrampoline.this,
@@ -79,14 +88,23 @@ public class ShortcutTrampoline extends Activity {
                     }
 
                     // Force CMS to repoll this machine
-                    managerBinder.invalidateStateForComputer(computer.uuid);
+                    localBinder.invalidateStateForComputer(computer.uuid);
 
                     // Start polling
-                    managerBinder.startPolling(new ComputerManagerListener() {
+                    localBinder.startPolling(new ComputerManagerListener() {
                         @Override
                         public void notifyComputerUpdated(final ComputerDetails details) {
                             // Don't care about other computers
                             if (!details.uuid.equalsIgnoreCase(uuidString)) {
+                                return;
+                            }
+
+                            // Snapshot the volatile binder into a local. This callback runs
+                            // on the manager's polling thread, while onStop() (UI thread) can
+                            // null the field between our null check and use (the WoL path
+                            // below dereferences it), so use the local reference instead.
+                            ComputerManagerService.ComputerManagerBinder mgrBinder = managerBinder;
+                            if (mgrBinder == null) {
                                 return;
                             }
 
@@ -98,7 +116,7 @@ public class ShortcutTrampoline extends Activity {
 
                                     // If we sent at least one WoL packet, reset the computer state
                                     // to force ComputerManager to poll it again.
-                                    managerBinder.invalidateStateForComputer(computer.uuid);
+                                    mgrBinder.invalidateStateForComputer(computer.uuid);
                                     return;
                                 } catch (IOException e) {
                                     // If we got an exception, we couldn't send a single WoL packet,
