@@ -63,6 +63,7 @@
 
     <ImageButton
         android:id="@+id/settingsButton"
+        android:contentDescription="@string/content_desc_settings"
         android:layout_width="70dp"
         android:layout_height="65dp"
         android:cropToPadding="false"
@@ -77,6 +78,7 @@
 
     <ImageButton
         android:id="@+id/helpButton"
+        android:contentDescription="@string/help"
         android:layout_width="70dp"
         android:layout_height="65dp"
         android:cropToPadding="false"
@@ -91,6 +93,7 @@
     
     <ImageButton
         android:id="@+id/manuallyAddPc"
+        android:contentDescription="@string/content_desc_add_pc"
         android:layout_width="70dp"
         android:layout_height="65dp"
         android:cropToPadding="false"
