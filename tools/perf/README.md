@@ -25,10 +25,10 @@ tools/perf/sample.sh 60
 python3 tools/perf/aggregate.py
 ```
 
-Raw samples and `report.md` land in `/tmp/opencode/perf/`. `sample.sh` keeps
-the previous report as `report-previous.md` when it re-runs. At startup it
-removes all stale run outputs from earlier runs, so `aggregate.py` never
-mixes samples from different windows.
+Raw samples and `report.md` land in `/tmp/opencode/perf/`. **`aggregate.py`**
+(not `sample.sh`) keeps the previous report as `report-previous.md` when it
+writes a new one. At startup `sample.sh` removes all stale run outputs from
+earlier runs, so `aggregate.py` never mixes samples from different windows.
 
 ## What is measured, and how
 
@@ -56,4 +56,29 @@ that overlay for reference.
 
 `aggregate.py`: `PERF_OUT` (the same output directory that `sample.sh`
 wrote to — both must point at the same directory for the report to find
-the raw samples).
+the raw samples). A `PERF_OUT` that does not exist is created by
+`aggregate.py`; one that cannot be created or written aborts with a clear
+error instead of a traceback.
+
+## Run lifecycle, locking and failure accounting
+
+- **Single-run lock**: `sample.sh` refuses to overlap with another sampler.
+  The lock is `$OUT/.lock`, holding the holder's pid. If the lock exists but
+  its pid is dead (or the pid file is unreadable), the lock is stale:
+  `sample.sh` prints `removing stale lock from pid X`, removes it and
+  proceeds.
+- **Report history**: `aggregate.py` moves the previous `report.md` to
+  `report-previous.md` before writing the new one.
+- **INCOMPLETE/STALE banner**: if `run-start.epoch` / `run-end.epoch` are
+  missing, unreadable or out of order (sampler killed mid-run, stale
+  leftovers), `aggregate.py` prefixes the report with an
+  `INCOMPLETE/STALE` banner and reports no sampling window; treat all
+  metrics in such a report with caution.
+- **`adb-failures=N`**: written to `run-info.txt` when adb calls visibly
+  failed during the run (device offline / `error:` output, or a call that
+  returned nothing with a failed adb exit code). A remote command that
+  merely exits nonzero *with* output (e.g. `pidof` finding no process) is
+  **not** an adb failure. `aggregate.py` surfaces this counter in the
+  report's Events section when N > 0.
+- **`samples=N`**: `run-info.txt` also records how many 2 s sampling cycles
+  completed; `aggregate.py` flags `samples=0` in the Events section.
