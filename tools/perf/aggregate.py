@@ -105,7 +105,9 @@ for blk in blocks:
             continue
         seen_pairs.add(vals[i - 1])
         d = (vals[i] - vals[i - 1]) / 1e6
-        if 0 < d < 200:
+        # 60 s cap only drops garbage (clock skew/reset); genuine long stalls
+        # must still be counted as intervals.
+        if 0 < d < 60000:
             intervals.append(d)
 ready = list(ready.values())
 
@@ -113,13 +115,17 @@ row("Video frame present interval", "ms", stats(intervals))
 if intervals:
     fps_per = [1000.0 / d for d in intervals if d > 0]
     row("Instantaneous frame rate", "fps", stats(fps_per))
-if refresh_ns:
+if refresh_ns and refresh_ns > 0:
     ref = refresh_ns / 1e6
     missed = sum(1 for d in intervals if d > ref * 1.5)
     stall = sum(1 for d in intervals if d > ref * 2.5)
     ev("Frames missing >=1.5 vsync (jank)", f"{missed} ({100.0*missed/max(1,len(intervals)):.2f}% of {len(intervals)})")
     ev("Frames missing >=2.5 vsync (stall)", f"{stall} ({100.0*stall/max(1,len(intervals)):.2f}%)")
     ev("Display refresh period", f"{ref:.2f} ms ({1000.0/ref:.1f} Hz)")
+else:
+    # --latency header can report 0 when the SurfaceView died mid-sample
+    if refresh_ns == 0:
+        ev("Display refresh period", "unavailable (SurfaceFlinger reported 0 - SurfaceView gone?)")
 row("Surface ready->present latency", "ms", stats(ready))
 ev("Frames sharing a vsync (SF view)", f"{shared_vsync} of {raw_frames} raw rows")
 
@@ -129,9 +135,12 @@ def parse_ping(fn):
     if not os.path.exists(p(fn)):
         return rtt, tx, rx
     for line in open(p(fn), errors="replace"):
-        m = re.search(r"time[= ]([0-9.]+)\s*ms", line)
-        if m:
-            rtt.append(float(m.group(1)))
+        # Only per-reply lines carry icmp_seq; summary lines (e.g. "...
+        # time 60000ms" after timeouts) must not pollute RTT stats.
+        if "icmp_seq" in line:
+            m = re.search(r"time[= ]([0-9.]+)\s*ms", line)
+            if m:
+                rtt.append(float(m.group(1)))
         m2 = re.match(r"\s*(\d+) packets transmitted, (\d+) (?:received|packets received)", line)
         if m2:
             tx, rx = int(m2.group(1)), int(m2.group(2))
@@ -210,6 +219,9 @@ def iface_rates(net_rows, direction):
         d = rows[-1][1][idx] - rows[0][1][idx]
         if d > best_delta:
             best, best_delta = ifname, d
+    if best is None:
+        # every interface's byte counter regressed (TV reboot / counter reset)
+        return None, [], []
     mbps, pps = [], []
     rows = ifaces[best]
     bidx, pidx = (0, 1) if direction == "rx" else (8, 9)
@@ -287,11 +299,15 @@ if os.path.exists(p("logcat-perf.log")):
 if len(audio) >= 2 and audio[-1][0] > audio[0][0]:
     rate = (audio[-1][2] - audio[0][2]) / (audio[-1][0] - audio[0][0])
     ev("Audio stream rate (HAL)", f"{rate:.0f} frames/s")
-    delays_ms = [d / rate * 1000 for _, d, _ in audio]
-    row("Audio HAL delay", "ms", stats(delays_ms))
-    row("Audio frames consumed", "frames/s", stats(
-        [(audio[i][2] - audio[i - 1][2]) / (audio[i][0] - audio[i - 1][0])
-         for i in range(1, len(audio))]))
+    # rate can be 0 (paused stream / no frame delta) - dividing by it would
+    # crash; also skip per-interval pairs with a zero time delta.
+    if rate > 0:
+        delays_ms = [d / rate * 1000 for _, d, _ in audio]
+        row("Audio HAL delay", "ms", stats(delays_ms))
+    rates = [(audio[i][2] - audio[i - 1][2]) / (audio[i][0] - audio[i - 1][0])
+             for i in range(1, len(audio)) if audio[i][0] > audio[i - 1][0]]
+    if rates:
+        row("Audio frames consumed", "frames/s", stats(rates))
 for k, v in counts.items():
     if v:
         ev(k, f"{v} occurrences")
