@@ -7,6 +7,7 @@ min / avg / p50 / p95 / max / sample count.
 import math
 import os
 import re
+import sys
 from datetime import datetime
 
 OUT = os.environ.get("PERF_OUT", "/tmp/opencode/perf")
@@ -45,20 +46,55 @@ def ev(name, val):
 def fmt_row(name, unit, s, digits):
     if s is None:
         return f"| {name} | {unit} | - | - | - | - | - | 0 |"
-    f = lambda x: f"{x:.{digits}f}"
+    # avoid "-0.00" from tiny negative rounding artifacts
+    f = lambda x: f"{max(0.0, x) if abs(x) < 0.005 else x:.{digits}f}"
     return (f"| {name} | {unit} | {f(s['min'])} | {f(s['avg'])} | {f(s['p50'])} "
             f"| {f(s['p95'])} | {f(s['max'])} | {s['n']} |")
 
 
 # ---------------------------------------------------------------- run info
+def read_epoch(name):
+    fn = p(name)
+    if not os.path.exists(fn):
+        print(f"WARNING: {name} missing - sample.sh did not complete cleanly",
+              file=sys.stderr)
+        return None
+    try:
+        return float(open(fn).read().strip())
+    except (ValueError, OSError) as e:
+        print(f"WARNING: could not read {name}: {e}", file=sys.stderr)
+        return None
+
+
+def note_missing(name, label):
+    if not os.path.exists(p(name)):
+        print(f"note: {name} missing; skipping {label}", file=sys.stderr)
+        return False
+    return True
+
+
 info = {}
 if os.path.exists(p("run-info.txt")):
-    for part in open(p("run-info.txt")).read().split():
-        if "=" in part:
-            k, v = part.split("=", 1)
-            info[k] = v
-start_ep = float(open(p("run-start.epoch")).read().strip()) if os.path.exists(p("run-start.epoch")) else 0
-end_ep = float(open(p("run-end.epoch")).read().strip()) if os.path.exists(p("run-end.epoch")) else 0
+    for line in open(p("run-info.txt"), errors="replace").read().splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        # layer names contain spaces - parse them as the whole line
+        m = re.match(r"layer=(.*)", line)
+        if m:
+            info["layer"] = m.group(1).strip()
+            continue
+        for part in line.split():
+            if "=" in part:
+                k, v = part.split("=", 1)
+                if k != "layer":
+                    info[k] = v
+start_ep = read_epoch("run-start.epoch") or 0.0
+end_ep = read_epoch("run-end.epoch")
+incomplete = end_ep is None or (start_ep and end_ep < start_ep)
+if incomplete:
+    print("WARNING: run window incomplete/stale (missing or out-of-order "
+          "run epochs) - report marked INCOMPLETE/STALE", file=sys.stderr)
 t0 = datetime.fromtimestamp(start_ep).strftime("%Y-%m-%d %H:%M:%S") if start_ep else "?"
 
 # --------------------------------------------- SurfaceFlinger frame timing
@@ -66,33 +102,49 @@ blocks = []           # per sample window: list of actualPresent ns (in order)
 ready = {}            # actualPresent ns -> ready->present ms
 refresh_ns = None
 cur = []
-with open(p("sf-latency.log"), errors="replace") as fh:
-    for line in fh:
-        line = line.strip()
-        if not line:
+sf_lines = []
+if note_missing("sf-latency.log", "SurfaceFlinger frame timing"):
+    sf_lines = open(p("sf-latency.log"), errors="replace").readlines()
+for line in sf_lines:
+    line = line.strip()
+    if not line:
+        continue
+    if line.startswith("@"):
+        if cur:
+            blocks.append(cur)
+        cur = []
+        continue
+    toks = line.split()
+    if len(toks) == 1 and toks[0].isdigit() and refresh_ns is None:
+        refresh_ns = int(toks[0])
+        continue
+    if len(toks) >= 3:
+        try:
+            a, b = int(toks[0]), int(toks[1])
+        except ValueError:
             continue
-        if line.startswith("@"):
-            if cur:
-                blocks.append(cur)
-            cur = []
-            continue
-        toks = line.split()
-        if len(toks) == 1 and toks[0].isdigit() and refresh_ns is None:
-            refresh_ns = int(toks[0])
-            continue
-        if len(toks) >= 3:
-            try:
-                a, b = int(toks[0]), int(toks[1])
-            except ValueError:
-                continue
-            if 0 < b < 2**62:
-                cur.append(b)
-                if b not in ready:
-                    ready[b] = (b - a) / 1e6 if 0 < a < 2**62 else None
+        if 0 < b < 2**62:
+            cur.append(b)
+            if b not in ready:
+                ready[b] = (b - a) / 1e6 if 0 < a < 2**62 else None
 if cur:
     blocks.append(cur)
 raw_frames = sum(len(b) for b in blocks)
-shared_vsync = raw_frames - len(ready)
+# Frames sharing a vsync: counted per block (rows with the same present
+# timestamp within one block), and only in the first block that contains a
+# timestamp, since sample windows overlap and repeat rows.
+shared_vsync = 0
+seen_ts = set()
+for blk in blocks:
+    cnt = {}
+    for ts in blk:
+        cnt[ts] = cnt.get(ts, 0) + 1
+    for ts, c in cnt.items():
+        if ts in seen_ts:
+            continue
+        seen_ts.add(ts)
+        if c > 1:
+            shared_vsync += c - 1
 
 # Intervals strictly within one sample window; dedupe pairs by starting frame
 # (windows overlap), so every consecutive frame pair is counted exactly once.
@@ -206,6 +258,12 @@ def parse_all(fn):
     return net, cpu
 
 
+def is_virtual_iface(ifname):
+    """lo / docker bridges / veth / tunnels / wireguard carry no stream traffic."""
+    n = ifname.strip().lower()
+    return (n == "lo" or n.startswith(("veth", "br-", "tun", "tap", "wg", "virbr", "docker")))
+
+
 def iface_rates(net_rows, direction):
     """direction: 'rx' (bytes idx 0) or 'tx' (bytes idx 8). Returns (iface, mbps[], pps[])."""
     if not net_rows:
@@ -213,8 +271,13 @@ def iface_rates(net_rows, direction):
     ifaces = {}
     for ts, ifname, v in net_rows:
         ifaces.setdefault(ifname, []).append((ts, v))
+    # Auto-select only real interfaces; loopback/virtual bridges have
+    # misleading (or zero) counters.
+    candidates = {n: rows for n, rows in ifaces.items() if not is_virtual_iface(n)}
+    if not candidates:
+        candidates = ifaces
     best, best_delta = None, -1
-    for ifname, rows in ifaces.items():
+    for ifname, rows in candidates.items():
         idx = 0 if direction == "rx" else 8
         d = rows[-1][1][idx] - rows[0][1][idx]
         if d > best_delta:
@@ -243,19 +306,28 @@ def cpu_rates(cpu_rows, which):
         ts0, c0, a0 = cpu_rows[i - 1]
         ts1, c1, a1 = cpu_rows[i]
         dt = ts1 - ts0
-        if dt <= 0 or sum(c1) == sum(c0):
+        tot = sum(c1) - sum(c0)
+        # total-tick delta <= 0 or app-tick delta < 0 means a counter reset or
+        # reboot - any percentage computed from it is garbage
+        if dt <= 0 or tot <= 0:
             continue
         if which == "busy":
             idle0, idle1 = c0[3] + c0[4], c1[3] + c1[4]
-            out.append(100.0 * (1 - (idle1 - idle0) / max(1, sum(c1) - sum(c0))))
+            out.append(100.0 * (1 - (idle1 - idle0) / tot))
         else:
             if a0 and a1:
-                out.append(100.0 * ((a1[0] + a1[1]) - (a0[0] + a0[1])) / 100.0 / dt)
+                dapp = (a1[0] + a1[1]) - (a0[0] + a0[1])
+                if dapp >= 0:
+                    out.append(100.0 * dapp / 100.0 / dt)
     return out
 
 
-tv_net, tv_cpu = parse_all(p("tv-misc.log"))
-ho_net, ho_cpu = parse_all(p("host-misc.log"))
+tv_net, tv_cpu = ([], [])
+if note_missing("tv-misc.log", "TV net/CPU metrics"):
+    tv_net, tv_cpu = parse_all(p("tv-misc.log"))
+ho_net, ho_cpu = ([], [])
+if note_missing("host-misc.log", "host net/CPU metrics"):
+    ho_net, ho_cpu = parse_all(p("host-misc.log"))
 
 iface, mbps, pps_ = iface_rates(tv_net, "rx")
 row(f"TV {iface or '?'} receive throughput", "Mbps", stats(mbps))
@@ -339,11 +411,17 @@ if tsv:
 dur = end_ep - start_ep if end_ep and start_ep else 0
 md = []
 md.append("# Omascreencast TV streaming performance report")
+if incomplete:
+    md.append("")
+    md.append("> **INCOMPLETE/STALE — sampling window unavailable** "
+              "(missing or out-of-order run epoch files); treat all metrics "
+              "with caution.")
 md.append("")
 md.append(f"- Run started: **{t0}**, sampling window: **{dur:.0f} s**")
 md.append(f"- Video layer: `{info.get('layer', '?')}`")
 md.append(f"- App pid {info.get('app_pid', '?')} | daemon pid {info.get('daemon_pid', '?')} "
-          f"| TV {info.get('tv', '?')} (eth0) | host {info.get('host', '?')}")
+          f"| TV {info.get('tv', '?')} | host {info.get('host', '?')} "
+          f"(the TV/host throughput rows name the selected interface)")
 md.append("")
 md.append("## Metrics (min / avg / p50 / p95 / max)")
 md.append("")
@@ -369,6 +447,12 @@ md.append("- Throughput rows include all traffic on the interface (stream domina
           "ICMP adds ~5 pps negligible overhead.")
 md.append("")
 report = "\n".join(md)
+# keep the previous report instead of silently overwriting it
+if os.path.exists(p("report.md")):
+    try:
+        os.replace(p("report.md"), p("report-previous.md"))
+    except OSError as e:
+        print(f"note: could not preserve previous report: {e}", file=sys.stderr)
 with open(p("report.md"), "w") as fh:
     fh.write(report)
 print(report)

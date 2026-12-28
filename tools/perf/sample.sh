@@ -29,7 +29,12 @@ LAYER=$($A shell dumpsys SurfaceFlinger --list 2>/dev/null | tr -d '\r' | grep -
 APP_PID=$($A shell pidof $PKG 2>/dev/null | tr -d '\r' | awk '{print $1}')
 DPID=$(pgrep -f "bin/omascreencastd serve" | head -1)
 if [ -z "$LAYER" ]; then echo "ERROR: no video SurfaceView layer found - is the stream running?" >&2; exit 1; fi
-echo "layer=$LAYER app_pid=${APP_PID:-?} daemon_pid=${DPID:-?} dur=$DUR tv=$TVIP host=$HOSTIP" > run-info.txt
+# run-info format: layer name (contains spaces) gets its own "layer=" line;
+# the other key=value fields go on a second line. aggregate.py parses both.
+{
+  echo "layer=$LAYER"
+  echo "app_pid=${APP_PID:-?} daemon_pid=${DPID:-?} dur=$DUR tv=$TVIP host=$HOSTIP out=$OUT"
+} > run-info.txt
 
 timeout $(( DUR + 25 )) $A logcat -v time > logcat-perf.log 2>&1 &
 LOG=$!
