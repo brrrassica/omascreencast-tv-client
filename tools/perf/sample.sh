@@ -40,6 +40,14 @@ if [ -d "$OUT/.lock" ]; then
   # recover instead of failing every subsequent run
   echo "removing stale lock from pid ${LPID:-?}" >&2
   rm -rf "$OUT/.lock" || { echo "ERROR: could not remove stale lock $OUT/.lock" >&2; exit 1; }
+  # re-check liveness once after recovery: another sampler may have claimed
+  # the lock while the stale one was being removed
+  LPID=""
+  [ -f "$OUT/.lock/pid" ] && LPID=$(cat "$OUT/.lock/pid" 2>/dev/null)
+  if [ -n "$LPID" ] && kill -0 "$LPID" 2>/dev/null; then
+    echo "ERROR: a live sampler claimed $OUT/.lock during stale-lock recovery (pid $LPID)" >&2
+    exit 1
+  fi
 fi
 mkdir "$OUT/.lock" || { echo "ERROR: could not create $OUT/.lock" >&2; exit 1; }
 echo $$ > "$OUT/.lock/pid"
@@ -59,19 +67,55 @@ A="adb -s $SER"
 # ---- start from a clean slate: stale run outputs would let aggregate.py ----
 # ---- mix samples from different runs ---------------------------------------
 rm -f ping-host-tv.txt ping-tv-host.txt logcat-perf.log sf-latency.log \
-      sf-timestats.txt run-start.epoch run-end.epoch run-info.txt sample.done
+      sf-timestats.txt run-start.epoch run-end.epoch run-info.txt sample.done \
+      .adb-fails
 
 : > sf-latency.log; : > tv-misc.log; : > host-misc.log
 date +%s.%N > run-start.epoch
 
-# ---- adb / layer / pid discovery -------------------------------------------
-STATE=$($A get-state 2>&1 | tr -d '\r')
+# ---- adb shell wrapper: bounded runtime + failure accounting ---------------
+# Defined here, above every adbsh call site (the timestats -clear -enable
+# toggle below and the discovery/loop calls): a definition placed after the
+# first use would turn the toggle into a silent 'command not found' and
+# timestats would never be enabled.
+# Failure counts are appended to FAIL_LOG instead of a plain shell counter:
+# adbsh regularly runs inside a command-substitution subshell (e.g. the
+# per-cycle pidof below), where counter increments would be silently
+# discarded - the finalize step counts the file's lines once at the end.
+FAIL_LOG="$OUT/.adb-fails"
+: > "$FAIL_LOG"
+adbsh() {
+  local raw out rc
+  raw=$(timeout 10 $A shell "$1" 2>&1)
+  rc=$?
+  out=$(printf '%s\n' "$raw" | tr -d '\r')
+  if [ -n "$out" ]; then
+    # adb-visible failures count once per call (never also via the rc
+    # check); a remote command that exits nonzero WITH output (e.g.
+    # dumpsys on an unsupported build) is not an adb failure
+    case "$out" in
+      *"error:"*|*"device offline"*|*"adb: device"*|*"no devices/emulators found"*)
+        echo 1 >> "$FAIL_LOG" ;;
+    esac
+    printf '%s\n' "$out"
+  elif [ "$rc" -ne 0 ] && [ "$rc" -ne 1 ]; then
+    # empty output: rc 0 is a silent success and rc 1 a benign remote miss
+    # (e.g. pidof finding no process) - neither is an adb failure; any
+    # other rc means adb itself failed (device dropped, timed out)
+    echo 1 >> "$FAIL_LOG"
+  fi
+}
+
+# ---- adb / layer / pid discovery (every adb call bounded by timeout) --------
+# get-state is an adb client command (not `adb shell`), so it gets the same
+# `timeout 10` bound directly; the other two go through adbsh.
+STATE=$(timeout 10 $A get-state 2>&1 | tr -d '\r')
 if [ "$STATE" != "device" ]; then
   echo "ERROR: adb device offline/unreachable - run adb connect $SER (state: ${STATE:-none})" >&2
   exit 1
 fi
 
-LAYERS=$($A shell dumpsys SurfaceFlinger --list 2>/dev/null | tr -d '\r')
+LAYERS=$(adbsh "dumpsys SurfaceFlinger --list")
 LAYER=$(printf '%s\n' "$LAYERS" | grep -F "SurfaceView[$PKG" | grep -F '(BLAST)' | head -1)
 if [ -z "$LAYER" ]; then
   # Android <10 has no (BLAST) suffix - fall back to any SurfaceView layer
@@ -82,7 +126,7 @@ if [ -z "$LAYER" ]; then
   exit 1
 fi
 
-APP_PID=$($A shell pidof $PKG 2>/dev/null | tr -d '\r' | awk '{print $1}')
+APP_PID=$(adbsh "pidof $PKG" | awk '{print $1}')
 # daemon: pgrep -f matches loosely; verify via /proc cmdline that it is really
 # the daemon running in serve mode (not e.g. an editor with the file open)
 DPID=""
@@ -113,29 +157,6 @@ ping -n -D -i 0.2 -c $(( 5 * DUR + 40 )) -w $(( DUR + 7 )) "$TVIP" > ping-host-t
 P1=$!
 $A shell ping -i 0.2 -c $(( 5 * DUR + 40 )) "$HOSTIP" > ping-tv-host.txt 2>&1 &
 P2=$!
-
-# ---- adb shell wrapper: bounded runtime + failure accounting ---------------
-ADB_FAILS=0
-adbsh() {
-  local raw out rc
-  raw=$(timeout 10 $A shell "$1" 2>&1)
-  rc=$?
-  out=$(printf '%s\n' "$raw" | tr -d '\r')
-  if [ -n "$out" ]; then
-    # adb-visible failures count once per call (never also via the rc check);
-    # a remote command that exits nonzero WITH output (e.g. dumpsys on an
-    # unsupported build) is not an adb failure
-    case "$out" in
-      *"error:"*|*"device offline"*) ADB_FAILS=$((ADB_FAILS + 1)) ;;
-    esac
-    printf '%s\n' "$out"
-  elif [ "$rc" -ne 1 ]; then
-    # empty output with rc!=0 means adb itself failed (device dropped,
-    # timed out); rc==1 with no output is a benign remote exit (e.g. pidof
-    # finding no process)
-    ADB_FAILS=$((ADB_FAILS + 1))
-  fi
-}
 
 END=$(( $(date +%s) + DUR ))
 N=0
@@ -172,6 +193,10 @@ adbsh "dumpsys SurfaceFlinger --timestats -dump" > sf-timestats.txt
 adbsh "dumpsys SurfaceFlinger --timestats -disable" >/dev/null
 
 date +%s.%N > run-end.epoch
+# failures were accumulated by adbsh into FAIL_LOG (surviving the
+# command-substitution subshells); count them once here, in the main shell
+ADB_FAILS=0
+[ -f "$FAIL_LOG" ] && ADB_FAILS=$(( $(wc -l < "$FAIL_LOG") ))
 if [ "$ADB_FAILS" -gt 0 ]; then
   echo "adb-failures=$ADB_FAILS" >> run-info.txt
   echo "WARNING: $ADB_FAILS adb calls failed during the run (device dropped offline?)" >&2
