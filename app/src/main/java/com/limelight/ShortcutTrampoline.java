@@ -36,7 +36,7 @@ public class ShortcutTrampoline extends Activity {
     private ArrayList<Intent> intentStack = new ArrayList<>();
 
     private int wakeHostTries = 10;
-    private ComputerDetails computer;
+    private volatile ComputerDetails computer;
     private SpinnerDialog blockingLoadSpinner;
 
     private volatile ComputerManagerService.ComputerManagerBinder managerBinder;
