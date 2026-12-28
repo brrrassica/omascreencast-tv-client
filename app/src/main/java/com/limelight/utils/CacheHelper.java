@@ -55,10 +55,13 @@ public class CacheHelper {
         int bytesRead;
 
         while ((bytesRead = in.read(buf)) != -1) {
-            maxLength -= bytesRead;
-            if (maxLength <= 0) {
+            // Reject only streams that exceed the limit; exactly maxLength
+            // bytes must be accepted. (The previous version decremented before
+            // checking, so an exactly-max-size stream threw.)
+            if (bytesRead > maxLength) {
                 throw new IOException("Stream exceeded max size");
             }
+            maxLength -= bytesRead;
             out.write(buf, 0, bytesRead);
         }
     }
