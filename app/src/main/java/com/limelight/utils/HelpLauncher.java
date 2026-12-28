@@ -37,6 +37,9 @@ public class HelpLauncher {
         context.startActivity(i);
     }
 
+    // The fork has no website of its own; these upstream moonlight-docs wiki pages
+    // are the only real documentation and are verified to resolve. They are kept
+    // as-is deliberately (do not replace them with dead fork URLs).
     public static void launchSetupGuide(Context context) {
         launchUrl(context, "https://github.com/moonlight-stream/moonlight-docs/wiki/Setup-Guide");
     }
@@ -45,6 +48,7 @@ public class HelpLauncher {
         launchUrl(context, "https://github.com/moonlight-stream/moonlight-docs/wiki/Troubleshooting");
     }
 
+    // Linked from the "Streaming host end-of-life notice" menu entry (pcview_menu_eol)
     public static void launchGameStreamEolFaq(Context context) {
         launchUrl(context, "https://github.com/moonlight-stream/moonlight-docs/wiki/NVIDIA-GameStream-End-Of-Service-Announcement-FAQ");
     }
