@@ -42,12 +42,19 @@ jobs:
         run: |
           set +o pipefail
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0"
+          # Pin the NDK to the version requested by app/build.gradle
+          # (ndkVersion) rather than relying on whatever is pre-provisioned
+          # on the runner image.
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;29.0.14206865"
 
       - name: Extract versionName
         id: version
         run: |
           VERSION=$(grep -oP 'versionName\s+"\K[^"]+' app/build.gradle)
+          if [ -z "$VERSION" ]; then
+            echo "ERROR: could not extract versionName from app/build.gradle" >&2
+            exit 1
+          fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Assemble debug APK
@@ -59,6 +66,10 @@ jobs:
              "omascreencast-tv-${{ steps.version.outputs.version }}-debug.apk"
 
       - name: Upload APK to release
+        # workflow_dispatch runs on a branch ref must not create a release;
+        # action-gh-release derives the tag from GITHUB_REF, so only publish
+        # on tv-* tags.
+        if: startsWith(github.ref, 'refs/tags/tv-')
         uses: softprops/action-gh-release@v2
         with:
           files: omascreencast-tv-${{ steps.version.outputs.version }}-debug.apk
