@@ -74,7 +74,7 @@ public class NvHTTP {
     public static final int READ_TIMEOUT = 7000;
 
     // Print URL and content to logcat on debug builds
-    private static boolean verbose = BuildConfig.DEBUG;
+    private static boolean verbose = BuildConfig.HTTP_VERBOSE;
 
     private HttpUrl baseUrlHttp;
 

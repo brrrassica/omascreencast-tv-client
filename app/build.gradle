@@ -123,6 +123,13 @@ android {
 
         buildConfigField "boolean", "ROOT_BUILD", "false"
 
+        // HTTP verbose logging is off by default (privacy: full request/response
+        // dumps contain pairing PIN context, host names and credentials in HTTP
+        // bodies). Only the debug build type overrides this to true. Never gate
+        // this on BuildConfig.DEBUG: the shipped/sideloaded artifact is the
+        // debug APK (android:debuggable=true).
+        buildConfigField "boolean", "HTTP_VERBOSE", "false"
+
         versionName "0.1.2"
         versionCode = 317
 
@@ -163,6 +170,11 @@ android {
     buildTypes {
         debug {
             resValue "string", "app_label", "Omascreencast TV"
+
+            // Override the defaultConfig default: full HTTP request/response
+            // logging for local debugging only. Note this still applies to the
+            // shipped/sideloaded artifact when it is the debug APK.
+            buildConfigField "boolean", "HTTP_VERBOSE", "true"
         }
         release {
             // This project ships its own application ID
