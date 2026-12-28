@@ -443,9 +443,11 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
 
         menu.add(Menu.NONE, VIEW_DETAILS_ID, 4, getResources().getString(R.string.applist_menu_details));
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                !getPackageManager().hasSystemFeature(PackageManager.FEATURE_LEANBACK)) {
             // Only add an option to create shortcut if box art is loaded
-            // and when we're in grid-mode (not list-mode).
+            // and when we're in grid-mode (not list-mode). TV launchers
+            // don't consume shortcuts, so don't offer to create one there.
             ImageView appImageView = info.targetView.findViewById(R.id.grid_image);
             if (appImageView != null) {
                 // We have a grid ImageView, so we must be in grid-mode

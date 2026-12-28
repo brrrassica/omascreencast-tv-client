@@ -52,6 +52,7 @@ import android.widget.AbsListView;
 import android.widget.AdapterView;
 import android.widget.AdapterView.OnItemClickListener;
 import android.widget.ImageButton;
+import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -64,6 +65,7 @@ import javax.microedition.khronos.opengles.GL10;
 
 public class PcView extends Activity implements AdapterFragmentCallbacks {
     private RelativeLayout noPcFoundLayout;
+    private ProgressBar pcsLoading;
     private TextView searchingText, notFoundText;
     private PcGridAdapter pcGridAdapter;
     private ShortcutHelper shortcutHelper;
@@ -176,6 +178,7 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
             .commitAllowingStateLoss();
 
         noPcFoundLayout = findViewById(R.id.no_pc_found_layout);
+        pcsLoading = findViewById(R.id.pcs_loading);
         searchingText = findViewById(R.id.searching_text);
         notFoundText = findViewById(R.id.not_found_text);
         if (pcGridAdapter.getCount() == 0) {
@@ -199,6 +202,7 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
             // If discovery has had its chance and we still have zero PCs,
             // stop claiming we're searching and show the not-found state.
             if (pcGridAdapter.getCount() == 0) {
+                pcsLoading.setVisibility(View.GONE);
                 searchingText.setVisibility(View.GONE);
                 notFoundText.setVisibility(View.VISIBLE);
             }
@@ -206,6 +210,7 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
     };
 
     private void showPcSearchUi() {
+        pcsLoading.setVisibility(View.VISIBLE);
         searchingText.setVisibility(View.VISIBLE);
         notFoundText.setVisibility(View.GONE);
         noPcFoundLayout.setVisibility(View.VISIBLE);
@@ -217,6 +222,7 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
         pcSearchHandler.removeCallbacks(pcSearchFinishedRunnable);
         noPcFoundLayout.setVisibility(View.INVISIBLE);
         // Restore the searching state for the next search
+        pcsLoading.setVisibility(View.VISIBLE);
         searchingText.setVisibility(View.VISIBLE);
         notFoundText.setVisibility(View.GONE);
     }
