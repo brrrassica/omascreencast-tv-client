@@ -39,7 +39,7 @@ public class ShortcutTrampoline extends Activity {
     private ComputerDetails computer;
     private SpinnerDialog blockingLoadSpinner;
 
-    private ComputerManagerService.ComputerManagerBinder managerBinder;
+    private volatile ComputerManagerService.ComputerManagerBinder managerBinder;
 
     private final ServiceConnection serviceConnection = new ServiceConnection() {
         public void onServiceConnected(ComponentName className, IBinder binder) {
@@ -275,7 +275,6 @@ public class ShortcutTrampoline extends Activity {
 
         UiHelper.notifyNewRootView(this);
         ComputerDatabaseManager dbManager = new ComputerDatabaseManager(this);
-        ComputerDetails _computer = null;
 
         // PC arguments, both are optional, but at least one must be provided
         uuidString = getIntent().getStringExtra(AppView.UUID_EXTRA);
@@ -285,82 +284,89 @@ public class ShortcutTrampoline extends Activity {
         String appIdString = getIntent().getStringExtra(Game.EXTRA_APP_ID);
         String appNameString = getIntent().getStringExtra(Game.EXTRA_APP_NAME);
 
-        if (!validateInput(uuidString, appIdString, nameString)) {
-            // Invalid input, so just return
-            return;
-        }
-
-        if (uuidString == null || uuidString.isEmpty()) {
-            // Use nameString to find the corresponding UUID
-            _computer = dbManager.getComputerByName(nameString);
-
-            if (_computer == null) {
-                Dialog.displayDialog(ShortcutTrampoline.this,
-                        getResources().getString(R.string.conn_error_title),
-                        getResources().getString(R.string.scut_pc_not_found),
-                        true);
+        try {
+            if (!validateInput(uuidString, appIdString, nameString)) {
+                // Invalid input, so just return
                 return;
             }
 
-            uuidString = _computer.uuid;
+            if (uuidString == null || uuidString.isEmpty()) {
+                // Use nameString to find the corresponding UUID
+                ComputerDetails _computer = dbManager.getComputerByName(nameString);
 
-            // Set the AppView UUID intent, since it wasn't provided
-            setIntent(new Intent(getIntent()).putExtra(AppView.UUID_EXTRA, uuidString));
-        }
-
-        if (appIdString != null && !appIdString.isEmpty()) {
-            app = new NvApp(getIntent().getStringExtra(Game.EXTRA_APP_NAME),
-                    Integer.parseInt(appIdString),
-                    getIntent().getBooleanExtra(Game.EXTRA_APP_HDR, false));
-        }
-        else if (appNameString != null && !appNameString.isEmpty()) {
-            // Use appNameString to find the corresponding AppId
-            try {
-                int appId = -1;
-                String rawAppList = CacheHelper.readInputStreamToString(CacheHelper.openCacheFileForInput(getCacheDir(), "applist", uuidString));
-
-                if (rawAppList.isEmpty()) {
+                if (_computer == null) {
                     Dialog.displayDialog(ShortcutTrampoline.this,
                             getResources().getString(R.string.conn_error_title),
-                            getResources().getString(R.string.scut_invalid_app_id),
+                            getResources().getString(R.string.scut_pc_not_found),
                             true);
                     return;
                 }
-                List<NvApp> applist = NvHTTP.getAppListByReader(new StringReader(rawAppList));
 
-                for (NvApp _app : applist) {
-                    if (_app.getAppName().equals(appNameString)) {
-                        appId = _app.getAppId();
-                        break;
-                    }
-                }
-                if (appId < 0) {
-                    Dialog.displayDialog(ShortcutTrampoline.this,
-                            getResources().getString(R.string.conn_error_title),
-                            getResources().getString(R.string.scut_invalid_app_id),
-                            true);
-                    return;
-                }
-                setIntent(new Intent(getIntent()).putExtra(Game.EXTRA_APP_ID, appId));
-                app = new NvApp(
-                        appNameString,
-                        appId,
+                uuidString = _computer.uuid;
+
+                // Set the AppView UUID intent, since it wasn't provided
+                setIntent(new Intent(getIntent()).putExtra(AppView.UUID_EXTRA, uuidString));
+            }
+
+            if (appIdString != null && !appIdString.isEmpty()) {
+                app = new NvApp(getIntent().getStringExtra(Game.EXTRA_APP_NAME),
+                        Integer.parseInt(appIdString),
                         getIntent().getBooleanExtra(Game.EXTRA_APP_HDR, false));
-            } catch (IOException | XmlPullParserException e) {
-                Dialog.displayDialog(ShortcutTrampoline.this,
-                        getResources().getString(R.string.conn_error_title),
-                        getResources().getString(R.string.scut_invalid_app_id),
-                        true);
-                return;
             }
+            else if (appNameString != null && !appNameString.isEmpty()) {
+                // Use appNameString to find the corresponding AppId
+                try {
+                    int appId = -1;
+                    String rawAppList = CacheHelper.readInputStreamToString(CacheHelper.openCacheFileForInput(getCacheDir(), "applist", uuidString));
+
+                    if (rawAppList.isEmpty()) {
+                        Dialog.displayDialog(ShortcutTrampoline.this,
+                                getResources().getString(R.string.conn_error_title),
+                                getResources().getString(R.string.scut_invalid_app_id),
+                                true);
+                        return;
+                    }
+                    List<NvApp> applist = NvHTTP.getAppListByReader(new StringReader(rawAppList));
+
+                    for (NvApp _app : applist) {
+                        if (_app.getAppName().equals(appNameString)) {
+                            appId = _app.getAppId();
+                            break;
+                        }
+                    }
+                    if (appId < 0) {
+                        Dialog.displayDialog(ShortcutTrampoline.this,
+                                getResources().getString(R.string.conn_error_title),
+                                getResources().getString(R.string.scut_invalid_app_id),
+                                true);
+                        return;
+                    }
+                    setIntent(new Intent(getIntent()).putExtra(Game.EXTRA_APP_ID, appId));
+                    app = new NvApp(
+                            appNameString,
+                            appId,
+                            getIntent().getBooleanExtra(Game.EXTRA_APP_HDR, false));
+                } catch (IOException | XmlPullParserException e) {
+                    Dialog.displayDialog(ShortcutTrampoline.this,
+                            getResources().getString(R.string.conn_error_title),
+                            getResources().getString(R.string.scut_invalid_app_id),
+                            true);
+                    return;
+                }
+            }
+
+            // Bind to the computer manager service
+            bindService(new Intent(this, ComputerManagerService.class), serviceConnection,
+                    Service.BIND_AUTO_CREATE);
+
+            blockingLoadSpinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_establishing_title),
+                    getResources().getString(R.string.applist_connect_msg), true);
         }
-
-        // Bind to the computer manager service
-        bindService(new Intent(this, ComputerManagerService.class), serviceConnection,
-                Service.BIND_AUTO_CREATE);
-
-        blockingLoadSpinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_establishing_title),
-                getResources().getString(R.string.applist_connect_msg), true);
+        finally {
+            // The database manager is only used above; close it like
+            // ComputerManagerService does once its references hit zero.
+            dbManager.close();
+        }
     }
 
     @Override
