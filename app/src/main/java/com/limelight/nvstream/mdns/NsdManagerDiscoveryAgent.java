@@ -99,6 +99,15 @@ public class NsdManagerDiscoveryAgent extends MdnsDiscoveryAgent {
 
                     LimeLog.info("NSD: Machine appeared: " + nsdServiceInfo.getServiceName());
 
+                    // Some Android versions re-deliver onServiceFound() for a service we've
+                    // already registered a callback for. registerServiceInfoCallback() throws
+                    // IllegalArgumentException in that case on some Android versions, crashing
+                    // the process, so skip any service we're already tracking.
+                    if (serviceCallbacks.containsKey(nsdServiceInfo.getServiceName())) {
+                        LimeLog.info("NSD: Duplicate onServiceFound for " + nsdServiceInfo.getServiceName() + "; already tracking this service");
+                        return;
+                    }
+
                     NsdManager.ServiceInfoCallback serviceInfoCallback = new NsdManager.ServiceInfoCallback() {
                         @Override
                         public void onServiceInfoCallbackRegistrationFailed(int errorCode) {
