@@ -163,7 +163,7 @@ for line in sf_lines:
         val = int(toks[0])
         # keep the first valid refresh period; a later dump may supply a
         # valid one when the first window reported 0/garbage
-        if val > 0 and (refresh_ns is None or refresh_ns <= 0):
+        if val > 0 and refresh_ns is None:
             refresh_ns = val
         continue
     if len(toks) >= 3:
@@ -471,8 +471,10 @@ if tsv:
     ev("SF timestats (whole window)", ", ".join(f"{k}={v}" for k, v in tsv.items()))
 
 # ------------------------------------------------------------------ report
-dur = (end_ep - start_ep if (start_ep is not None and end_ep is not None)
-       else 0)
+# an out-of-order window (end < start) is garbage, not a negative duration:
+# clamp to 0 and let the INCOMPLETE/STALE banner explain it
+dur = (max(0, end_ep - start_ep)
+       if (start_ep is not None and end_ep is not None) else 0)
 md = []
 md.append("# Omascreencast TV streaming performance report")
 if incomplete:
@@ -481,7 +483,8 @@ if incomplete:
               "(missing or out-of-order run epoch files); treat all metrics "
               "with caution.")
 md.append("")
-md.append(f"- Run started: **{t0}**, sampling window: **{dur:.0f} s**")
+window = f"**{dur:.0f} s**" + (" (incomplete)" if incomplete else "")
+md.append(f"- Run started: **{t0}**, sampling window: {window}")
 md.append(f"- Video layer: `{info.get('layer', '?')}`")
 md.append(f"- App pid {info.get('app_pid', '?')} | daemon pid {info.get('daemon_pid', '?')} "
           f"| TV {info.get('tv', '?')} | host {info.get('host', '?')} "
