@@ -114,6 +114,16 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
                                 showHiddenApps);
                     } catch (Exception e) {
                         e.printStackTrace();
+                        // Tell the user why the app list couldn't load instead of dying silently
+                        final Exception adapterError = e;
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                Toast.makeText(AppView.this,
+                                        adapterError.getClass().getSimpleName() + ": " + String.valueOf(adapterError.getMessage()),
+                                        Toast.LENGTH_LONG).show();
+                            }
+                        });
                         finish();
                         return;
                     }

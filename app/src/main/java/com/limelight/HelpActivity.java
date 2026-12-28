@@ -4,11 +4,14 @@ import android.app.Activity;
 import android.graphics.Bitmap;
 import android.os.Build;
 import android.os.Bundle;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
+import com.limelight.LimeLog;
 import com.limelight.utils.SpinnerDialog;
 
 public class HelpActivity extends Activity {
@@ -70,6 +73,20 @@ public class HelpActivity extends Activity {
                 }
 
                 refreshBackDispatchState();
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                // Only replace the page when the main frame itself failed to load;
+                // individual subresource failures should not blank out the page
+                if (request.isForMainFrame()) {
+                    LimeLog.warning("Help page failed to load: " + request.getUrl() +
+                            " (" + error.getDescription() + ")");
+
+                    // Show a plain message instead of a blank white page
+                    view.loadData(getResources().getString(R.string.help_page_load_failed),
+                            "text/plain", "utf-8");
+                }
             }
         });
 

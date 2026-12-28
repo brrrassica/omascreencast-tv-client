@@ -8,6 +8,8 @@ import android.app.ProgressDialog;
 import android.content.DialogInterface;
 import android.content.DialogInterface.OnCancelListener;
 
+import com.limelight.LimeLog;
+
 public class SpinnerDialog implements Runnable,OnCancelListener {
     private final String title;
     private final String message;
@@ -82,16 +84,12 @@ public class SpinnerDialog implements Runnable,OnCancelListener {
             progress.setProgressStyle(ProgressDialog.STYLE_SPINNER);
             progress.setOnCancelListener(this);
 
-            // If we want to finish the activity when this is killed, make it cancellable
-            if (finish)
-            {
-                progress.setCancelable(true);
-                progress.setCanceledOnTouchOutside(false);
-            }
-            else
-            {
-                progress.setCancelable(false);
-            }
+            // Always allow cancellation (e.g. when DNS or TCP connection attempts hang).
+            // Cancelling just dismisses the spinner; callers that hold a reference
+            // dismiss() it later, which is a no-op once the dialog is gone. For the
+            // "finish" variant, cancelling additionally finishes the activity.
+            progress.setCancelable(true);
+            progress.setCanceledOnTouchOutside(false);
 
             synchronized (rundownDialogs) {
                 rundownDialogs.add(this);
@@ -114,7 +112,14 @@ public class SpinnerDialog implements Runnable,OnCancelListener {
             rundownDialogs.remove(this);
         }
 
-        // This will only be called if finish was true, so we don't need to check again
-        activity.finish();
+        if (finish) {
+            // The dialog is already dismissed by the framework at this point
+            activity.finish();
+        }
+        else {
+            // Nothing further to do: the caller's later dismiss() call is a
+            // no-op because the dialog is no longer showing
+            LimeLog.info("SpinnerDialog cancelled by user: " + title);
+        }
     }
 }

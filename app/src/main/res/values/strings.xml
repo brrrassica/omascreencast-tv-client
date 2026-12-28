@@ -10,6 +10,7 @@
     <!-- Help strings -->
     <string name="help_loading_title">Help Viewer</string>
     <string name="help_loading_msg">Loading help page…</string>
+    <string name="help_page_load_failed">Help page failed to load. Check the network connection and try again.</string>
 
     <!-- PC view menu entries -->
     <string name="pcview_menu_header_online">Online</string>

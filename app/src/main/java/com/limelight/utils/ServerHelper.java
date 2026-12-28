@@ -160,7 +160,10 @@ public class ServerHelper {
                 parent.runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
-                        Toast.makeText(parent, toastMessage, Toast.LENGTH_LONG).show();
+                        // Exception messages may be null; don't crash the quit path on Toast.makeText(parent, null, ...)
+                        Toast.makeText(parent,
+                                toastMessage != null ? toastMessage : parent.getResources().getString(R.string.applist_quit_fail),
+                                Toast.LENGTH_LONG).show();
                     }
                 });
             }
