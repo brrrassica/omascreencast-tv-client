@@ -119,7 +119,9 @@ android {
         // dumps contain pairing PIN context, host names and credentials in HTTP
         // bodies). Only the debug build type overrides this to true. Never gate
         // this on BuildConfig.DEBUG: the shipped/sideloaded artifact is the
-        // debug APK (android:debuggable=true).
+        // debug APK (android:debuggable=true). NvHTTP additionally requires an
+        // attached debugger (Debug.isDebuggerConnected()) before it emits
+        // anything, so verbose logging never fires on a sideloaded build.
         buildConfigField "boolean", "HTTP_VERBOSE", "false"
 
         versionName "0.1.2"
@@ -164,8 +166,9 @@ android {
             resValue "string", "app_label", "Omascreencast TV"
 
             // Override the defaultConfig default: full HTTP request/response
-            // logging for local debugging only. Note this still applies to the
-            // shipped/sideloaded artifact when it is the debug APK.
+            // logging for local debugging only. NvHTTP additionally requires an
+            // attached debugger (Debug.isDebuggerConnected()), so this never
+            // fires on the sideloaded artifact.
             buildConfigField "boolean", "HTTP_VERBOSE", "true"
         }
         release {

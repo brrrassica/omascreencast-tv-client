@@ -1,6 +1,7 @@
 # Application.mk for Moonlight
 
-# Our minimum version is Android 5.0
+# APP_PLATFORM is the floor for standalone ndk-build runs; AGP overrides it
+# with the minSdk from build.gradle (currently 30 / Android 11).
 APP_PLATFORM := android-21
 
 # We support 16KB pages
