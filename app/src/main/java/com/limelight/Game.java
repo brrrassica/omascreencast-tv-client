@@ -32,6 +32,7 @@ import android.app.PictureInPictureParams;
 import android.app.PictureInPictureUiState;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
@@ -438,6 +439,37 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
         // Set requested orientation for possible new screen size
         setPreferredOrientationForCurrentDisplay();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+
+        // Game is singleTask, so relaunches from TV channel shortcuts and app
+        // shortcuts arrive here while an instance is still alive. The default
+        // behavior is to drop the intent silently, making those launch paths
+        // do nothing until the current stream is exited.
+        setIntent(intent);
+
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+
+        if (connecting || connected) {
+            // We're already streaming. Tearing down and restarting the stream
+            // underneath the user isn't safe to do from here, so ignore the
+            // request. There's no suitable existing string resource for this;
+            // log it instead.
+            LimeLog.warning("Ignoring stream request for " +
+                    intent.getStringExtra(EXTRA_APP_NAME) + " — already streaming");
+            return;
+        }
+
+        // Not streaming. Restart the activity so onCreate() initializes from
+        // the new parameters rather than trying to re-run initialization on an
+        // activity that already went through (and possibly failed) setup.
+        finish();
+        startActivity(intent);
     }
 
     @TargetApi(Build.VERSION_CODES.O)
