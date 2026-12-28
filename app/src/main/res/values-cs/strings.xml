@@ -39,6 +39,7 @@
     <string name="no_frame_received_error">Vaše připojení k síti není dost rychlé. Zkuste snížit datový tok videa nebo použijte rychlejší připojení.</string>
     <string name="applist_menu_hide_app">Skrýt aplikaci</string>
     <string name="title_add_pc">Přidat PC ručně</string>
+    <string name="title_stream_settings">Nastavení streamování</string>
     <string name="title_audio_config_list">Konfigurace prostorového zvuku</string>
     <string name="searching_pc">Hledání streamovacích hostitelů...\n\nUjistěte se, že streamovací hostitel (démon Omascreencast) běží a že televize je ve stejné síti.</string>
     <string name="applist_menu_quit">Ukončit</string>
