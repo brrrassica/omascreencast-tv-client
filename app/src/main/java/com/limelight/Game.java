@@ -1491,6 +1491,10 @@ public class Game extends Activity implements SurfaceHolder.Callback,
                     return;
                 }
 
+                // TV remotes can't send the Ctrl+Alt+Shift+Q quit combo, so
+                // tell the user once how the stream ends.
+                Toast.makeText(Game.this, getResources().getString(R.string.stream_back_hint), Toast.LENGTH_SHORT).show();
+
                 updatePipAutoEnter();
 
                 // Hide the mouse cursor now after a short delay.
