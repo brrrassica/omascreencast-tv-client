@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.ParcelFileDescriptor;
 
 import com.limelight.grid.assets.DiskAssetLoader;
+import com.limelight.utils.CacheHelper;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -58,7 +59,7 @@ public class PosterContentProvider extends ContentProvider {
         // NumberFormatException here kills the app process, and unchecked
         // path components could flow into cache file path construction.
         // Anything malformed is simply a missing file to the caller.
-        if (!isValidSegment(uuid) || !isValidSegment(appId)) {
+        if (!CacheHelper.isSafeCachePathComponent(uuid) || !CacheHelper.isSafeCachePathComponent(appId)) {
             throw new FileNotFoundException();
         }
 
@@ -69,17 +70,13 @@ public class PosterContentProvider extends ContentProvider {
             throw new FileNotFoundException();
         }
 
+        // getFile() returns null for a UUID that fails the validation above;
+        // treat it like a missing file.
         File file = mDiskAssetLoader.getFile(uuid, parsedAppId);
-        if (file.exists()) {
-            return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY);
+        if (file == null || !file.exists()) {
+            throw new FileNotFoundException();
         }
-        throw new FileNotFoundException();
-    }
-
-    private static boolean isValidSegment(String segment) {
-        return segment != null && !segment.isEmpty() &&
-                !segment.contains("/") && !segment.contains("\\") &&
-                !segment.contains("..");
+        return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY);
     }
 
     @Override

@@ -13,6 +13,30 @@ import java.io.OutputStream;
 import java.io.Reader;
 
 public class CacheHelper {
+    /**
+     * Returns true if the given string is safe to interpolate as a single
+     * component into a cache file path. It must be non-empty, at most 64
+     * characters, and consist only of alphanumeric characters and dashes.
+     * This rejects path separators, relative path components, and everything
+     * else a malicious host could use to direct reads or writes outside the
+     * intended cache directory.
+     */
+    public static boolean isSafeCachePathComponent(String component) {
+        if (component == null || component.isEmpty() || component.length() > 64) {
+            return false;
+        }
+
+        for (int i = 0; i < component.length(); i++) {
+            char c = component.charAt(i);
+            if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+                    (c >= '0' && c <= '9') || c == '-')) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public static File openPath(boolean createPath, File root, String... path) {
         File f = root;
         for (int i = 0; i < path.length; i++) {

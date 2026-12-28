@@ -33,6 +33,12 @@ public class DiskAssetLoader {
     }
 
     public boolean checkCacheExists(CachedAppAssetLoader.LoaderTuple tuple) {
+        // The UUID comes verbatim from host XML; never let it form a path
+        // outside boxart/ (and the app ID is an int, so it's always safe)
+        if (!CacheHelper.isSafeCachePathComponent(tuple.computer.uuid)) {
+            return false;
+        }
+
         return CacheHelper.cacheFileExists(cacheDir, "boxart", tuple.computer.uuid, tuple.app.getAppId() + ".png");
     }
 
@@ -61,8 +67,9 @@ public class DiskAssetLoader {
     public ScaledBitmap loadBitmapFromCache(CachedAppAssetLoader.LoaderTuple tuple, int sampleSize) {
         File file = getFile(tuple.computer.uuid, tuple.app.getAppId());
 
-        // Don't bother with anything if it doesn't exist
-        if (!file.exists()) {
+        // getFile() returns null for a malformed (host-provided) UUID; treat it
+        // like a cache miss. Missing-data is the normal path for uncacheable art.
+        if (file == null || !file.exists()) {
             return null;
         }
 
@@ -134,10 +141,23 @@ public class DiskAssetLoader {
     }
 
     public File getFile(String computerUuid, int appId) {
+        // computerUuid comes verbatim from host XML uniqueid. Reject anything
+        // that could escape boxart/ before it is interpolated into the path.
+        if (!CacheHelper.isSafeCachePathComponent(computerUuid)) {
+            return null;
+        }
+
         return CacheHelper.openPath(false, cacheDir, "boxart", computerUuid, appId + ".png");
     }
 
     public void deleteAssetsForComputer(String computerUuid) {
+        // Same host-provided UUID validation as getFile(); skip instead of
+        // allowing the path to leave the boxart/ directory.
+        if (!CacheHelper.isSafeCachePathComponent(computerUuid)) {
+            LimeLog.warning("Refusing to delete assets for malformed computer UUID: "+computerUuid);
+            return;
+        }
+
         File dir = CacheHelper.openPath(false, cacheDir, "boxart", computerUuid);
         File[] files = dir.listFiles();
         if (files != null) {
@@ -149,6 +169,12 @@ public class DiskAssetLoader {
 
     public void populateCacheWithStream(CachedAppAssetLoader.LoaderTuple tuple, InputStream input) {
         boolean success = false;
+        // Reject a malformed host-provided UUID rather than writing outside
+        // boxart/. The input stream is closed by the caller on every path.
+        if (!CacheHelper.isSafeCachePathComponent(tuple.computer.uuid)) {
+            LimeLog.warning("Refusing to populate cache with malformed computer UUID: "+tuple);
+            return;
+        }
         try (final OutputStream out = CacheHelper.openCacheFileForOutput(
                 cacheDir, "boxart", tuple.computer.uuid, tuple.app.getAppId() + ".png")
         ) {
