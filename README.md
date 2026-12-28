@@ -2,15 +2,17 @@
 
 A TV-first fork of [Moonlight Android](https://github.com/moonlight-stream/moonlight-android)
 that streams from the [Omascreencast host](https://github.com/brrrassica/omascreencast)
-(`omascreencastd`). 0.1.0 is a deliberately narrow release: keyboard/remote
+(`omascreencastd`). 0.1.2 is a deliberately narrow release: keyboard/remote
 input, stereo audio, and everything else removed in favour of squeezing out
 latency and frame pacing on underpowered TV panels. Removed features return in
 0.2.0 if a use case appears.
 
-## 0.1.0 scope
+## Current state (0.1.2)
 
-**Client**
-
+- HEVC 1080p60 verified on the Panasonic reference TV (Android 14): ~60 FPS
+  with 0% dropped frames end to end.
+- Fixed a stream SIGABRT caused by building moonlight-core with `LC_DEBUG`;
+  both release and debug builds now use release behaviour for the core.
 - Keyboard-only input: HDMI-CEC remotes and USB keyboards. Gamepads, touch,
   on-screen controls, mouse capture and vibration are removed outright.
 - Stereo audio only; the renderer rejects any other channel configuration.
@@ -27,27 +29,38 @@ latency and frame pacing on underpowered TV panels. Removed features return in
 - Bitrate tiers: 20 Mbps at ≤1080p60, 40 Mbps above, CBR.
 - HEVC policy: `-refs 1`, 4 slices, `-bf 0` for TV decoders.
 
+## Install & use
+
+Debug APKs are published as GitHub release assets
+`omascreencast-tv-<version>-debug.apk` on tags `tv-*`. Sideload one over adb:
+
+```
+adb install omascreencast-tv-0.1.2-debug.apk
+```
+
+Re-pairing: installing a debug build signed with a different CI signature
+loses the host pairing. Re-pair with a PIN from the host:
+
+```
+omascreencastd pair --pin XXXX
+```
+
 ## Reference hardware
 
 - Panasonic RTD2851M (Android 14, 32-bit OMX decoder, 2 GB RAM), 1920x1080.
 - Sony BRAVIA KD50X75J.
-- Host: Ryzen 7 5825U, VAAPI. Measured 41.5 fps at 1080p60 H.264 after the
-  capture-recycling pass; the phase doc in `docs/` has the numbers.
+- Host: Ryzen 7 5825U, VAAPI.
 
 ## Building
 
 * Install the Android SDK and NDK
 * `git submodule update --init --recursive`
-* `./gradlew assembleDebug` (applicationId `com.limelight.unofficial`, debug
-  builds get the `.debug` suffix)
-
-There is no prebuilt APK in early 0.1.0 development; CI builds it from this
-repository.
+* `./gradlew assembleDebug` (applicationId `tech.alatcerdas.omascreencast_tv`)
 
 ## Validation
 
-`scripts/tv-soak.sh` runs a timed soak against a TV over adb (app ids are
-resolved from the release/debug application ids) and reports decoder/renderer
+`scripts/tv-soak.sh` runs a timed soak against a TV over adb (the app id is
+resolved from the Omascreencast application id) and reports decoder/renderer
 counters. Host-side measurements live in the host repo's `metrics/` directory.
 
 ## Docs
