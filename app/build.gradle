@@ -115,14 +115,6 @@ android {
             abiFilters "armeabi-v7a", "arm64-v8a"
         }
 
-        externalNativeBuild {
-            ndkBuild {
-                arguments "PRODUCT_FLAVOR=nonRoot"
-            }
-        }
-
-        buildConfigField "boolean", "ROOT_BUILD", "false"
-
         // HTTP verbose logging is off by default (privacy: full request/response
         // dumps contain pairing PIN context, host names and credentials in HTTP
         // bodies). Only the debug build type overrides this to true. Never gate
