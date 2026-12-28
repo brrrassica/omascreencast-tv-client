@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- High-contrast DPad focus highlight for grid tiles. Drawn as the item root's
-     foreground so it appears above box-art images. Invisible unless focused. -->
+     foreground so it appears above box-art images. Invisible unless focused.
+     Dual tone: a translucent dark scrim keeps the focus visible over light
+     box art, and the orange stroke adds a second, high-saturation cue. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_focused="true">
         <shape android:shape="rectangle">
+            <solid android:color="#33000000" />
             <stroke
                 android:width="3dp"
                 android:color="#FF6D00" />
