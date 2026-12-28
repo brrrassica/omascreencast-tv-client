@@ -13,6 +13,24 @@ from datetime import datetime
 OUT = os.environ.get("PERF_OUT", "/tmp/opencode/perf")
 p = lambda *a: os.path.join(OUT, *a)
 
+# The output directory must exist and be writable up front; otherwise the
+# run would only traceback when the report is written at the very end.
+# A missing directory is created; one that cannot be created/written aborts
+# with a clear message instead.
+if not os.path.isdir(OUT):
+    try:
+        os.makedirs(OUT, exist_ok=True)
+        print(f"note: PERF_OUT {OUT} did not exist; created it", file=sys.stderr)
+    except OSError as e:
+        print(f"ERROR: cannot create PERF_OUT ({OUT}): {e}\n"
+              "PERF_OUT does not match sample.sh's OUT - both must point at "
+              "the same output directory", file=sys.stderr)
+        sys.exit(1)
+if not os.access(OUT, os.W_OK):
+    print(f"ERROR: PERF_OUT ({OUT}) is not writable - "
+          "PERF_OUT does not match sample.sh's OUT?", file=sys.stderr)
+    sys.exit(1)
+
 
 def pct(sorted_a, q):
     if not sorted_a:
@@ -46,8 +64,10 @@ def ev(name, val):
 def fmt_row(name, unit, s, digits):
     if s is None:
         return f"| {name} | {unit} | - | - | - | - | - | 0 |"
-    # avoid "-0.00" from tiny negative rounding artifacts
-    f = lambda x: f"{max(0.0, x) if abs(x) < 0.005 else x:.{digits}f}"
+    # avoid "-0.00"-style rounding artifacts: clamp below half of the last
+    # displayed digit (0.005 for 2 digits, 0.05 for 1, 0.0005 for 3)
+    eps = 0.5 * 10.0 ** (-digits)
+    f = lambda x: f"{max(0.0, x) if abs(x) < eps else x:.{digits}f}"
     return (f"| {name} | {unit} | {f(s['min'])} | {f(s['avg'])} | {f(s['p50'])} "
             f"| {f(s['p95'])} | {f(s['max'])} | {s['n']} |")
 
@@ -89,13 +109,37 @@ if os.path.exists(p("run-info.txt")):
                 k, v = part.split("=", 1)
                 if k != "layer":
                     info[k] = v
-start_ep = read_epoch("run-start.epoch") or 0.0
+# cross-check: run-info records where sample.sh actually wrote its samples
+info_out = info.get("out")
+if info_out and os.path.realpath(info_out) != os.path.realpath(OUT):
+    print(f"WARNING: run-info.txt says out={info_out} but PERF_OUT={OUT} - "
+          "PERF_OUT does not match sample.sh's OUT; these samples may belong "
+          "to a different run/directory", file=sys.stderr)
+
+# surface run-info counters that indicate a bad run (B9, report side)
+try:
+    n_samples = int(info["samples"])
+    if n_samples == 0:
+        ev("Sampler cycles", "0 - sample.sh collected no samples (run aborted?)")
+except (KeyError, ValueError):
+    pass
+try:
+    n_fail = int(info["adb-failures"])
+    if n_fail > 0:
+        ev("adb failures during run", f"{n_fail} adb calls failed "
+           "(device dropped offline mid-run?)")
+except (KeyError, ValueError):
+    pass
+start_ep = read_epoch("run-start.epoch")
 end_ep = read_epoch("run-end.epoch")
-incomplete = end_ep is None or (start_ep and end_ep < start_ep)
+# a missing/unreadable start epoch means there is no trustworthy window at
+# all - defaulting it to 0 would produce absurd multi-decade windows
+incomplete = (start_ep is None or end_ep is None or end_ep < start_ep)
 if incomplete:
     print("WARNING: run window incomplete/stale (missing or out-of-order "
           "run epochs) - report marked INCOMPLETE/STALE", file=sys.stderr)
-t0 = datetime.fromtimestamp(start_ep).strftime("%Y-%m-%d %H:%M:%S") if start_ep else "?"
+t0 = (datetime.fromtimestamp(start_ep).strftime("%Y-%m-%d %H:%M:%S")
+      if start_ep is not None else "?")
 
 # --------------------------------------------- SurfaceFlinger frame timing
 blocks = []           # per sample window: list of actualPresent ns (in order)
@@ -115,8 +159,12 @@ for line in sf_lines:
         cur = []
         continue
     toks = line.split()
-    if len(toks) == 1 and toks[0].isdigit() and refresh_ns is None:
-        refresh_ns = int(toks[0])
+    if len(toks) == 1 and toks[0].isdigit():
+        val = int(toks[0])
+        # keep the first valid refresh period; a later dump may supply a
+        # valid one when the first window reported 0/garbage
+        if val > 0 and (refresh_ns is None or refresh_ns <= 0):
+            refresh_ns = val
         continue
     if len(toks) >= 3:
         try:
@@ -175,9 +223,10 @@ if refresh_ns and refresh_ns > 0:
     ev("Frames missing >=2.5 vsync (stall)", f"{stall} ({100.0*stall/max(1,len(intervals)):.2f}%)")
     ev("Display refresh period", f"{ref:.2f} ms ({1000.0/ref:.1f} Hz)")
 else:
-    # --latency header can report 0 when the SurfaceView died mid-sample
-    if refresh_ns == 0:
-        ev("Display refresh period", "unavailable (SurfaceFlinger reported 0 - SurfaceView gone?)")
+    # missing/negative or 0 refresh: the --latency header is unreliable
+    # (SurfaceView died mid-sample / SF reported garbage)
+    ev("Display refresh period",
+       "unavailable (SurfaceFlinger reported 0 or no valid value - SurfaceView gone?)")
 row("Surface ready->present latency", "ms", stats(ready))
 ev("Frames sharing a vsync (SF view)", f"{shared_vsync} of {raw_frames} raw rows")
 
@@ -294,6 +343,10 @@ def iface_rates(net_rows, direction):
             continue
         db = rows[i][1][bidx] - rows[i - 1][1][bidx]
         dp = rows[i][1][pidx] - rows[i - 1][1][pidx]
+        # negative byte/packet delta = counter reset / reboot - any rate
+        # computed from it is garbage (same class as the CPU guard)
+        if db < 0 or dp < 0:
+            continue
         mbps.append(db * 8 / dt / 1e6)
         pps.append(dp / dt)
     return best, mbps, pps
@@ -369,15 +422,25 @@ if os.path.exists(p("logcat-perf.log")):
             audio.append((t, int(m.group(6)), int(m.group(8))))
 
 if len(audio) >= 2 and audio[-1][0] > audio[0][0]:
-    rate = (audio[-1][2] - audio[0][2]) / (audio[-1][0] - audio[0][0])
-    ev("Audio stream rate (HAL)", f"{rate:.0f} frames/s")
-    # rate can be 0 (paused stream / no frame delta) - dividing by it would
-    # crash; also skip per-interval pairs with a zero time delta.
-    if rate > 0:
-        delays_ms = [d / rate * 1000 for _, d, _ in audio]
-        row("Audio HAL delay", "ms", stats(delays_ms))
+    dframes = audio[-1][2] - audio[0][2]
+    rate = dframes / (audio[-1][0] - audio[0][0])
+    if dframes > 0 and rate > 0:
+        ev("Audio stream rate (HAL)", f"{rate:.0f} frames/s")
+        # below ~100 frames/s the frames->ms conversion yields absurd
+        # multi-second delays (paused/janky stream, counter artifacts):
+        # skip the delay row instead
+        if rate >= 100:
+            delays_ms = [d / rate * 1000 for _, d, _ in audio]
+            row("Audio HAL delay", "ms", stats(delays_ms))
+    else:
+        # negative/zero frame delta = counter reset or a flat paused stream
+        ev("Audio stream rate (HAL)",
+           "unavailable (frame counter reset or no progress)")
     rates = [(audio[i][2] - audio[i - 1][2]) / (audio[i][0] - audio[i - 1][0])
              for i in range(1, len(audio)) if audio[i][0] > audio[i - 1][0]]
+    # drop counter-reset (negative) and zero-frame-delta pairs, like the
+    # CPU guard
+    rates = [r for r in rates if r > 0]
     if rates:
         row("Audio frames consumed", "frames/s", stats(rates))
 for k, v in counts.items():
@@ -408,7 +471,8 @@ if tsv:
     ev("SF timestats (whole window)", ", ".join(f"{k}={v}" for k, v in tsv.items()))
 
 # ------------------------------------------------------------------ report
-dur = end_ep - start_ep if end_ep and start_ep else 0
+dur = (end_ep - start_ep if (start_ep is not None and end_ep is not None)
+       else 0)
 md = []
 md.append("# Omascreencast TV streaming performance report")
 if incomplete:
