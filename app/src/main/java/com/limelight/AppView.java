@@ -321,7 +321,13 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
 
         SharedPreferences hiddenAppsPrefs = getSharedPreferences(HIDDEN_APPS_PREF_FILENAME, MODE_PRIVATE);
         for (String hiddenAppIdStr : hiddenAppsPrefs.getStringSet(uuidString, new HashSet<String>())) {
-            hiddenAppIds.add(Integer.parseInt(hiddenAppIdStr));
+            try {
+                hiddenAppIds.add(Integer.parseInt(hiddenAppIdStr));
+            } catch (NumberFormatException e) {
+                // The persisted StringSet should only contain app IDs, but skip anything
+                // malformed rather than crashing onCreate.
+                LimeLog.warning("Skipping malformed hidden app entry: " + hiddenAppIdStr);
+            }
         }
 
         String computerName = getIntent().getStringExtra(NAME_EXTRA);

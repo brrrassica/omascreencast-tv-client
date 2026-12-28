@@ -7,6 +7,8 @@ import android.os.Build;
 import android.preference.PreferenceManager;
 import android.view.Display;
 
+import com.limelight.LimeLog;
+
 
 public class PreferenceConfiguration {
     public enum FormatOption {
@@ -438,7 +440,14 @@ public class PreferenceConfiguration {
 
         // Migrate legacy preferences to the new locations
         // This must happen after the preferences migration to ensure the preferences are populated
-        config.bitrate = prefs.getInt(BITRATE_PREF_STRING, prefs.getInt(BITRATE_PREF_OLD_STRING, 0) * 1000);
+        try {
+            config.bitrate = prefs.getInt(BITRATE_PREF_STRING, prefs.getInt(BITRATE_PREF_OLD_STRING, 0) * 1000);
+        } catch (ClassCastException e) {
+            // Some builds could persist these keys as strings. Treat like unset data:
+            // the 0 fallback below selects the resolution-based default bitrate.
+            LimeLog.warning("Bitrate preference stored with wrong type; using default bitrate");
+            config.bitrate = 0;
+        }
         if (config.bitrate == 0) {
             config.bitrate = getDefaultBitrate(context);
         }
