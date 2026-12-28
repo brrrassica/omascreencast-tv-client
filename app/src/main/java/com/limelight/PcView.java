@@ -711,6 +711,9 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
         });
         UiHelper.applyStatusBarPadding(listView);
         registerForContextMenu(listView);
+        // Give the PC grid initial focus on TV, matching AppView, so the grid
+        // (not the Settings button) receives the first DPad event
+        listView.requestFocus();
     }
 
     public static class ComputerObject {

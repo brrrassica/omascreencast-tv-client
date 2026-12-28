@@ -2,6 +2,8 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="100dp"
     android:layout_height="133dp"
+    android:focusable="true"
+    android:foreground="@drawable/focus_overlay"
     android:padding="5dp">
     <ImageView
         android:id="@+id/grid_image"
