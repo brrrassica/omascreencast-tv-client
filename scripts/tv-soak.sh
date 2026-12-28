@@ -19,8 +19,25 @@ MODE_LABEL=${2:?usage: tv-soak.sh <serial> <mode-label> [seconds] [output-dir]}
 SECONDS_TO_RUN=${3:-1800}
 OUT=${4:-"metrics/soak-$(date +%Y%m%d-%H%M%S)-$MODE_LABEL"}
 
+if ! [[ "$SECONDS_TO_RUN" =~ ^[0-9]+$ ]]; then
+  echo "usage: tv-soak.sh <serial> <mode-label> [seconds] [output-dir]" >&2
+  echo "seconds must be a number, got: $SECONDS_TO_RUN" >&2
+  exit 1
+fi
+
 mkdir -p "$OUT"
-ADB=(adb -s "$SERIAL")
+# Prefer the adb shipped with ANDROID_HOME, fall back to adb on PATH.
+ADB_BIN=""
+if [ -n "${ANDROID_HOME:-}" ] && [ -x "$ANDROID_HOME/platform-tools/adb" ]; then
+  ADB_BIN="$ANDROID_HOME/platform-tools/adb"
+else
+  ADB_BIN=$(command -v adb 2>/dev/null || true)
+fi
+if [ -z "$ADB_BIN" ]; then
+  echo "adb not found: set ANDROID_HOME or put adb on PATH" >&2
+  exit 1
+fi
+ADB=("$ADB_BIN" -s "$SERIAL")
 
 {
   echo "mode_label=$MODE_LABEL"
@@ -89,7 +106,11 @@ trap 'kill "$LOGCAT_PID" 2>/dev/null || true' EXIT
 
 "${ADB[@]}" shell dumpsys media.player > "$OUT/media-player-end.txt" 2>&1 || true
 "${ADB[@]}" shell dumpsys meminfo > "$OUT/meminfo-end.txt" 2>&1 || true
-"${ADB[@]}" shell top -b -n 1 -o RSS,ARGS -s 1 > "$OUT/top-end.txt" 2>&1 || true
+# Plain form first (portable); fall back to the explicit sort-field form,
+# and if both fail leave a marker so the file is never silently junk.
+"${ADB[@]}" shell top -b -n 1 > "$OUT/top-end.txt" 2>&1 \
+  || "${ADB[@]}" shell top -b -n 1 -o RSS,ARGS -s 1 > "$OUT/top-end.txt" 2>&1 \
+  || echo "(top unavailable)" > "$OUT/top-end.txt"
 "${ADB[@]}" shell dumpsys display > "$OUT/display-end.txt" 2>&1 || true
 echo "finished=$(date -Is)" >> "$OUT/run.txt"
 
