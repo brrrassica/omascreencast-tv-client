@@ -278,4 +278,9 @@
     <string name="analogscroll_none">Нет (оба джойстика перемещают мышь)</string>
     <string name="analogscroll_left">Левый аналоговый джойстик</string>
     <string name="pcview_menu_eol">Уведомление об окончании срока службы хоста потоковой передачи</string>
+
+    <string name="help_page_load_failed">Не удалось загрузить страницу справки. Проверьте сетевое подключение и повторите попытку.</string>
+    <string name="no_apps_found">На этом компьютере приложения не найдены</string>
+    <string name="pc_search_not_found">Компьютеры не найдены — используйте +, чтобы добавить вручную</string>
+    <string name="stream_back_hint">Нажмите НАЗАД, чтобы завершить потоковую передачу</string>
 </resources>

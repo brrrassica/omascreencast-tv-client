@@ -285,4 +285,9 @@
     <string name="summary_checkbox_gamepad_motion_fallback">Verwendet die integrierten Bewegungssensoren Ihres Geräts, wenn Gamepad-Sensoren von Ihrem angeschlossenen Gamepad oder Ihrer Android-Version nicht unterstützt werden.
 \nHinweis: Die Aktivierung dieser Option kann dazu führen, dass Ihr Gamepad auf dem Host als PlayStation-Controller angezeigt wird.</string>
     <string name="pcview_menu_eol">Hinweis zum Ende der Lebensdauer des Streaming-Hosts</string>
+
+    <string name="help_page_load_failed">Hilfeseite konnte nicht geladen werden. Überprüfe die Netzwerkverbindung und versuche es erneut.</string>
+    <string name="no_apps_found">Keine Apps auf diesem PC gefunden</string>
+    <string name="pc_search_not_found">Keine PCs gefunden — benutze +, um einen manuell hinzuzufügen</string>
+    <string name="stream_back_hint">Drücke ZURÜCK, um den Stream zu beenden</string>
 </resources>

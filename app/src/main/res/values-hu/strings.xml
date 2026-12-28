@@ -251,4 +251,10 @@
     <string name="analogscroll_right">Jobb analóg kar</string>
     <string name="analogscroll_left">Bal analóg kar</string>
     <string name="summary_checkbox_gamepad_motion_fallback">A készüléked beépített mozgásérzékelőinek használata, ha a szenzorokat nem támogatja a csatlakoztatott gamepad vagy az Android-verziód.\nMegjegyzés: Ha ezt bekapcsolod, előfordulhat, hogy a kontrollered PlayStation-kontrollerként jelenik meg a gazdagépen.</string>
+
+    <string name="help_page_load_failed">A súgóoldal betöltése sikertelen. Ellenőrizze a hálózati kapcsolatot, és próbálja újra.</string>
+    <string name="no_apps_found">Nem található alkalmazás ezen a számítógépen</string>
+    <string name="pc_search_not_found">Nem található számítógép — használja a + gombot a kézi hozzáadáshoz</string>
+    <string name="stream_back_hint">A stream befejezéséhez nyomja meg a VISSZA gombot</string>
+    <string name="title_stream_settings">Streamelési beállítások</string>
 </resources>

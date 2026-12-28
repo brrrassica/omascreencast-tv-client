@@ -250,4 +250,9 @@
     <string name="error_code_prefix">Código de erro:</string>
     <string name="fps_suffix_fps">FPS</string>
     <string name="pcview_menu_eol">Aviso de fim de vida do host de streaming</string>
+
+    <string name="help_page_load_failed">Falha ao carregar a página de ajuda. Verifique a conexão de rede e tente novamente.</string>
+    <string name="no_apps_found">Nenhum aplicativo encontrado neste PC</string>
+    <string name="pc_search_not_found">Nenhum PC encontrado — use + para adicionar um manualmente</string>
+    <string name="stream_back_hint">Pressione VOLTAR para encerrar a transmissão</string>
 </resources>

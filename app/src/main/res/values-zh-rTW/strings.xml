@@ -275,4 +275,9 @@
     <string name="summary_checkbox_gamepad_motion_fallback">如果您連線的手把或 Android 版本不支援手把感測器，請使用裝置內建的動態感測器。
 \n注意：啟用此選項可能會導致您的手把在主機被辨識為 PlayStation 控制器。</string>
     <string name="title_checkbox_gamepad_motion_fallback">模擬手把動態感測器支援</string>
+
+    <string name="help_page_load_failed">說明頁面載入失敗。請檢查網路連線後再試一次。</string>
+    <string name="no_apps_found">此 PC 上找不到應用程式</string>
+    <string name="pc_search_not_found">找不到 PC — 使用 + 手動新增</string>
+    <string name="stream_back_hint">按返回鍵結束串流</string>
 </resources>

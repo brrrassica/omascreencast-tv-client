@@ -210,4 +210,10 @@
 \nΔοκιμάστε να απενεργοποιήσετε τη λειτουργία HDR, να αλλάξετε την ανάλυση ροής ή να αλλάξετε την ανάλυση οθόνης του υπολογιστή φιλοξενίας.</string>
     <string name="pcview_menu_eol">Λήξη υποστήριξης του υπολογιστή ροής</string>
     <string name="pair_pairing_help">Εάν ο υπολογιστής οικοδεσπότης χρησιμοποιεί το Sunshine, πλοηγηθείτε στην διαδικτυακή διεπαφή χρήστη του Sunshine για να εισάγετε το PIN.</string>
+
+    <string name="help_page_load_failed">Αποτυχία φόρτωσης της σελίδας βοήθειας. Ελέγξτε τη σύνδεση δικτύου και δοκιμάστε ξανά.</string>
+    <string name="no_apps_found">Δεν βρέθηκαν εφαρμογές σε αυτόν τον υπολογιστή</string>
+    <string name="pc_search_not_found">Δεν βρέθηκαν υπολογιστές — χρησιμοποιήστε το + για χειροκίνητη προσθήκη</string>
+    <string name="stream_back_hint">Πατήστε ΠΙΣΩ για να τερματίσετε τη ροή</string>
+    <string name="title_stream_settings">Ρυθμίσεις ροής</string>
 </resources>

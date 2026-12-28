@@ -246,4 +246,9 @@
     <string name="title_frame_pacing">Frame pacing videa</string>
     <string name="summary_frame_pacing">Zvolte, jak vyvážit zpoždění videa a jeho plynulost</string>
     <string name="pacing_latency">Preferovat nejnižší zpoždění</string>
+
+    <string name="help_page_load_failed">Stránku nápovědy se nepodařilo načíst. Zkontrolujte síťové připojení a zkuste to znovu.</string>
+    <string name="no_apps_found">V tomto počítači nebyly nalezeny žádné aplikace</string>
+    <string name="pc_search_not_found">Nebyly nalezeny žádné počítače — použijte + pro ruční přidání</string>
+    <string name="stream_back_hint">Stisknutím tlačítka ZPĚT ukončíte streamování</string>
 </resources>

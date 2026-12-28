@@ -271,4 +271,9 @@
     <string name="analogscroll_right">Höger analogspak</string>
     <string name="suffix_seekbar_vibrate_fallback_strength">%</string>
     <string name="title_analog_scrolling">Använd en analog spak för att bläddra</string>
+
+    <string name="help_page_load_failed">Det gick inte att läsa in hjälpsidan. Kontrollera nätverksanslutningen och försök igen.</string>
+    <string name="no_apps_found">Inga appar hittades på denna PC</string>
+    <string name="pc_search_not_found">Inga PC:er hittades — använd + för att lägga till en manuellt</string>
+    <string name="stream_back_hint">Tryck på TILLBAKA för att avsluta strömningen</string>
 </resources>

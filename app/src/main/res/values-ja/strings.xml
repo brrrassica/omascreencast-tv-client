@@ -183,4 +183,9 @@
 \nカスタム解像度を作成することに起因する問題について、私たちは責任を負いません。
 \n
 \nモニターが必要な表示設定をサポートしていない場合もあります。その場合は、仮想モニターを設定してみてください。最後に、デバイスまたはホストPCが特定の解像度またはリフレッシュレートでのストリーミングをサポートしていない場合、残念ながら運が悪かったということになります。</string>
+
+    <string name="help_page_load_failed">ヘルプページを読み込めませんでした。ネットワーク接続を確認して、もう一度お試しください。</string>
+    <string name="no_apps_found">このPCではアプリが見つかりません</string>
+    <string name="pc_search_not_found">PCが見つかりません — + を押して手動で追加してください</string>
+    <string name="stream_back_hint">BACKボタンでストリーミングを終了します</string>
 </resources>

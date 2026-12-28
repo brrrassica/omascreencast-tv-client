@@ -205,4 +205,10 @@
     <string name="resolution_prefix_native_fullscreen">Systemspesifikk fullskjerm</string>
     <string name="perf_overlay_netlatency">Gjennomsnittlig nettverksforsinkelse: %1$d ms (variasjon: %2$d ms)</string>
     <string name="perf_overlay_streamdetails">Videostrøm: %1$s %2$.2f BPS</string>
+
+    <string name="help_page_load_failed">Kunne ikke laste hjelpesiden. Sjekk nettverkstilkoblingen og prøv igjen.</string>
+    <string name="no_apps_found">Ingen apper funnet på denne PC-en</string>
+    <string name="pc_search_not_found">Ingen PC-er funnet — bruk + for å legge til en manuelt</string>
+    <string name="stream_back_hint">Trykk TILBAKE for å avslutte strømmen</string>
+    <string name="title_stream_settings">Streaminginnstillinger</string>
 </resources>

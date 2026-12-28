@@ -36,4 +36,9 @@
     <string name="unpairing">Malparigante…</string>
     <string name="applist_connect_msg">Konektante al komputilo…</string>
     <string name="pcview_menu_unpair_pc">Malparigi</string>
+
+    <string name="help_page_load_failed">Malsukcesis ŝargi la helpopaĝon. Kontrolu la retkonekton kaj reprovu.</string>
+    <string name="no_apps_found">Neniu aplikaĵo trovita sur ĉi tiu komputilo</string>
+    <string name="pc_search_not_found">Neniuj komputiloj trovitaj — uzu + por aldoni permane</string>
+    <string name="stream_back_hint">Premu REEN por fini la elsendon</string>
 </resources>

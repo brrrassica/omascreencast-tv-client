@@ -231,4 +231,10 @@
     <string name="title_checkbox_enable_audiofx">Hỗ trợ bộ cân bằng của hệ thống</string>
     <string name="summary_checkbox_enable_audiofx">Cho phép hiệu ứng âm thanh hoạt động khi stream, nhưng có thể tăng độ trễ âm thanh</string>
     <string name="resolution_prefix_native_portrait">(Dọc)</string>
+
+    <string name="help_page_load_failed">Không thể tải trang trợ giúp. Hãy kiểm tra kết nối mạng và thử lại.</string>
+    <string name="no_apps_found">Không tìm thấy ứng dụng nào trên PC này</string>
+    <string name="pc_search_not_found">Không tìm thấy PC nào — dùng + để thêm thủ công</string>
+    <string name="stream_back_hint">Nhấn QUAY LẠI để kết thúc stream</string>
+    <string name="title_stream_settings">Cài đặt stream</string>
 </resources>

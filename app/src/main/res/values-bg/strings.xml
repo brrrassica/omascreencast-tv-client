@@ -251,4 +251,9 @@
     <string name="summary_disable_frame_drop">Може да намали малките засичания на някои устройства, но може и да увеличи забавянето</string>
     <string name="pcview_menu_eol">Известие за прекратяване на поддръжката на хоста за поточно предаване</string>
     <string name="videoformat_h264always">Предпочитане на H.264</string>
+
+    <string name="help_page_load_failed">Страницата с помощта не можа да се зареди. Проверете мрежовата връзка и опитайте отново.</string>
+    <string name="no_apps_found">На този компютър не са намерени приложения</string>
+    <string name="pc_search_not_found">Няма намерени компютри — използвайте +, за да добавите ръчно</string>
+    <string name="stream_back_hint">Натиснете НАЗАД, за да прекратите потока</string>
 </resources>

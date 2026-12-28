@@ -251,4 +251,9 @@
     <string name="analogscroll_none">எதுவுமில்லை (இரண்டு குச்சிகளும் சுட்டியை நகர்த்துகின்றன)</string>
     <string name="analogscroll_right">வலது அனலாக் குச்சி</string>
     <string name="analogscroll_left">இடது அனலாக் குச்சி</string>
+
+    <string name="help_page_load_failed">உதவிப் பக்கத்தை ஏற்ற முடியவில்லை. பிணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="no_apps_found">இந்த பிசியில் எந்த ஆப்களும் கிடைக்கவில்லை</string>
+    <string name="pc_search_not_found">பிசிகள் எதுவும் கிடைக்கவில்லை — கைமுறையாகச் சேர்க்க + ஐப் பயன்படுத்தவும்</string>
+    <string name="stream_back_hint">ச்ட்ரீமை முடிக்க BACK பொத்தானை அழுத்தவும்</string>
 </resources>

@@ -286,4 +286,9 @@
     <string name="title_seekbar_vibrate_fallback_strength">Ajustar la intensidad del ruido emulado</string>
     <string name="summary_seekbar_vibrate_fallback_strength">Amplifica o reduce la intensidad de la vibración de tu dispositivo</string>
     <string name="suffix_seekbar_vibrate_fallback_strength">%</string>
+
+    <string name="help_page_load_failed">No se pudo cargar la página de ayuda. Comprueba la conexión de red e inténtalo de nuevo.</string>
+    <string name="no_apps_found">No se encontraron aplicaciones en este PC</string>
+    <string name="pc_search_not_found">No se encontraron PC — usa + para añadir uno manualmente</string>
+    <string name="stream_back_hint">Pulsa ATRÁS para finalizar la transmisión</string>
 </resources>

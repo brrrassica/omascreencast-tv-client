@@ -271,4 +271,9 @@
     <string name="videoformat_auto">Automatycznie (zalecane)</string>
     <string name="videoformat_av1always">Preferowany AV1 (eksperymentalny)</string>
     <string name="summary_setup_guide">Wyświetl instrukcje, jak skonfigurować komputer do gier do streamowania</string>
+
+    <string name="help_page_load_failed">Nie udało się wczytać strony pomocy. Sprawdź połączenie sieciowe i spróbuj ponownie.</string>
+    <string name="no_apps_found">Nie znaleziono aplikacji na tym komputerze</string>
+    <string name="pc_search_not_found">Nie znaleziono komputerów — użyj +, aby dodać ręcznie</string>
+    <string name="stream_back_hint">Naciśnij WSTECZ, aby zakończyć przesyłanie strumieniowe</string>
 </resources>

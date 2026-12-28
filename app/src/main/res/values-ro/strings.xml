@@ -177,4 +177,10 @@
     <string name="audioconf_51surround">Sunet Surround 5.1</string>
     <string name="audioconf_71surround">Sunet Surround 7.1</string>
     <string name="videoformat_hevcalways">Folosește HEVC mereu (se poate bloca)</string>
+
+    <string name="help_page_load_failed">Nu s-a putut încărca pagina de ajutor. Verificați conexiunea la rețea și încercați din nou.</string>
+    <string name="no_apps_found">Nu au fost găsite aplicații pe acest PC</string>
+    <string name="pc_search_not_found">Nu au fost găsite PC-uri — folosiți + pentru a adăuga unul manual</string>
+    <string name="stream_back_hint">Apăsați ÎNAPOI pentru a opri streamingul</string>
+    <string name="title_stream_settings">Setări de streaming</string>
 </resources>

@@ -150,4 +150,9 @@
     <string name="title_checkbox_enable_audiofx">הפעל תמיכה באקולייזר</string>
     <string name="category_input_settings">הגדרות קלט</string>
     <string name="title_checkbox_touchscreen_trackpad">השתמש במסך מגע כמשטח מגע</string>
+
+    <string name="help_page_load_failed">טעינת עמוד העזרה נכשלה. בדקו את חיבור הרשת ונסו שוב.</string>
+    <string name="no_apps_found">לא נמצאו אפליקציות במחשב זה</string>
+    <string name="pc_search_not_found">לא נמצאו מחשבים — השתמשו ב-+ כדי להוסיף ידנית</string>
+    <string name="stream_back_hint">הקישו חזור כדי לסיים את ההזרמה</string>
 </resources>

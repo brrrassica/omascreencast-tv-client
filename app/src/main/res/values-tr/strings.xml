@@ -271,4 +271,9 @@
 \nNot: Bu seçeneğin etkinleştirilmesi, oyun kumandanızın ana bilgisayarda PlayStation denetleyicisi olarak görünmesine neden olabilir.</string>
     <string name="title_enable_perf_overlay">Akış sırasında performans istatistiklerini göster</string>
     <string name="summary_enable_perf_overlay">Akış sırasında gerçek zamanlı akış performansı bilgilerini görüntüleyin</string>
+
+    <string name="help_page_load_failed">Yardım sayfası yüklenemedi. Ağ bağlantısını kontrol edip tekrar deneyin.</string>
+    <string name="no_apps_found">Bu PC üzerinde uygulama bulunamadı</string>
+    <string name="pc_search_not_found">PC bulunamadı — el ile eklemek için + tuşunu kullanın</string>
+    <string name="stream_back_hint">Yayını sonlandırmak için GERİ tuşuna basın</string>
 </resources>

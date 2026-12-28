@@ -219,4 +219,9 @@
     <string name="summary_checkbox_gamepad_touchpad_as_mouse">Paksa input dari touchpad gamepad untuk mengendalikan mouse di pc host, bahkan saat mengemulasi gamepad dengan touchpad.</string>
     <string name="title_checkbox_gamepad_motion_fallback">Emulasikan dukungan sensor motion gamepad</string>
     <string name="title_disable_frame_drop">Jangan turunkan FPS</string>
+
+    <string name="help_page_load_failed">Gagal memuat halaman bantuan. Periksa koneksi jaringan dan coba lagi.</string>
+    <string name="no_apps_found">Tidak ada aplikasi yang ditemukan di komputer ini</string>
+    <string name="pc_search_not_found">Tidak ada komputer yang ditemukan — gunakan + untuk menambahkan secara manual</string>
+    <string name="stream_back_hint">Tekan KEMBALI untuk mengakhiri stream</string>
 </resources>

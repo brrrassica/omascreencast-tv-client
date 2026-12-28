@@ -283,4 +283,9 @@
     <string name="title_seekbar_vibrate_fallback_strength">Ajuster l\'intensité de la vibration émulée</string>
     <string name="summary_seekbar_vibrate_fallback_strength">Amplifie ou réduit l\'intensité de la vibration sur votre appareil</string>
     <string name="suffix_seekbar_vibrate_fallback_strength">%</string>
+
+    <string name="help_page_load_failed">Impossible de charger la page d\'aide. Vérifiez la connexion réseau et réessayez.</string>
+    <string name="no_apps_found">Aucune application trouvée sur ce PC</string>
+    <string name="pc_search_not_found">Aucun PC trouvé — utilisez + pour en ajouter un manuellement</string>
+    <string name="stream_back_hint">Appuyez sur RETOUR pour mettre fin au stream</string>
 </resources>

@@ -281,4 +281,10 @@
     <string name="toast_controller_type_changed">Тип геймпада може бути змінений через емуляцію датчика руху</string>
     <string name="pcview_menu_eol">Повідомлення про завершення терміну служби хоста потокової передачі</string>
     <string name="perf_overlay_hostprocessinglatency">Затримка обробки хостом мін./макс./середня: %1$.1f/%2$.1f/%3$.1f мс</string>
+
+    <string name="help_page_load_failed">Не вдалося завантажити сторінку довідки. Перевірте мережеве з\'єднання та спробуйте ще раз.</string>
+    <string name="no_apps_found">На цьому пристрої не знайдено програм</string>
+    <string name="pc_search_not_found">Пристрої не знайдено — використовуйте +, щоб додати вручну</string>
+    <string name="stream_back_hint">Натисніть НАЗАД, щоб завершити потік</string>
+    <string name="title_stream_settings">Налаштування потокової передачі</string>
 </resources>

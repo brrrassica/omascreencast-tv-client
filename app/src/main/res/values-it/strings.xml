@@ -287,4 +287,9 @@
     <string name="analogscroll_none">Nessuna (entrambi gli stick muovono il mouse)</string>
     <string name="analogscroll_right">Stick analogico destro</string>
     <string name="analogscroll_left">Stick analogico sinistro</string>
+
+    <string name="help_page_load_failed">Impossibile caricare la pagina di aiuto. Controlla la connessione di rete e riprova.</string>
+    <string name="no_apps_found">Nessuna app trovata su questo PC</string>
+    <string name="pc_search_not_found">Nessun PC trovato — usa + per aggiungerne uno manualmente</string>
+    <string name="stream_back_hint">Premi INDIETRO per terminare lo streaming</string>
 </resources>

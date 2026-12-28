@@ -46,4 +46,9 @@
     <string name="conn_hardware_latency">Vidējā aparatūras dekodēšanas aizkave:</string>
     <string name="conn_client_latency_hw">Aparatūras dekodētāja aizkave:</string>
     <string name="title_checkbox_vibrate_fallback">Atdarināt dārdoņa atbalstu ar vibrāciju (vibrācijas emulāciju)</string>
+
+    <string name="help_page_load_failed">Neizdevās ielādēt palīdzības lapu. Pārbaudiet tīkla savienojumu un mēģiniet vēlreiz.</string>
+    <string name="no_apps_found">Šajā datorā netika atrastas lietotnes</string>
+    <string name="pc_search_not_found">Neviens dators netika atrasts — izmantojiet +, lai pievienotu manuāli</string>
+    <string name="stream_back_hint">Nospiediet ATPAKAĻ, lai pārtrauktu plūsmu</string>
 </resources>
