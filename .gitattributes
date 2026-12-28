@@ -1,0 +1,15 @@
+# Normalize all text files, with LF enforcement on build-critical files so a
+# CRLF checkout cannot break ndk-build, Gradle, or shell scripts.
+* text=auto
+
+*.mk text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.java text eol=lf
+*.gradle text eol=lf
+*.yml text eol=lf
+*.xml text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.png binary
+*.jar binary
