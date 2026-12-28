@@ -154,6 +154,12 @@ int BridgeDrSubmitDecodeUnit(PDECODE_UNIT decodeUnit) {
     if ((*env)->GetArrayLength(env, DecodedFrameBuffer) < decodeUnit->fullLength) {
         (*env)->DeleteGlobalRef(env, DecodedFrameBuffer);
         DecodedFrameBuffer = (*env)->NewGlobalRef(env, (*env)->NewByteArray(env, decodeUnit->fullLength));
+        if (DecodedFrameBuffer == NULL) {
+            // Buffer allocation failed; drop this frame rather than
+            // dereference the NULL array below. Requesting an IDR frame
+            // ensures the stream recovers on the next frame.
+            return DR_NEED_IDR;
+        }
     }
 
     PLENTRY currentEntry;
@@ -486,13 +492,40 @@ Java_com_limelight_nvstream_jni_MoonBridge_startConnection(JNIEnv *env, jclass c
             .colorRange = colorRange
     };
 
+    // Defensively guard the JNI array accessors: a NULL element buffer or a
+    // short array must not reach memcpy(). Leave the config fields zeroed and
+    // let LiStartConnection() fail on its own in that case.
+    jsize riAesKeyLen = (*env)->GetArrayLength(env, riAesKey);
     jbyte* riAesKeyBuf = (*env)->GetByteArrayElements(env, riAesKey, NULL);
-    memcpy(streamConfig.remoteInputAesKey, riAesKeyBuf, sizeof(streamConfig.remoteInputAesKey));
-    (*env)->ReleaseByteArrayElements(env, riAesKey, riAesKeyBuf, JNI_ABORT);
+    if (riAesKeyBuf != NULL) {
+        if (riAesKeyLen == sizeof(streamConfig.remoteInputAesKey)) {
+            memcpy(streamConfig.remoteInputAesKey, riAesKeyBuf, sizeof(streamConfig.remoteInputAesKey));
+        }
+        else {
+            __android_log_print(ANDROID_LOG_ERROR, "moonlight-common-c", "riAesKey is not %zu bytes",
+                                sizeof(streamConfig.remoteInputAesKey));
+        }
+        (*env)->ReleaseByteArrayElements(env, riAesKey, riAesKeyBuf, JNI_ABORT);
+    }
+    else {
+        __android_log_print(ANDROID_LOG_ERROR, "moonlight-common-c", "Failed to get riAesKey elements");
+    }
 
+    jsize riAesIvLen = (*env)->GetArrayLength(env, riAesIv);
     jbyte* riAesIvBuf = (*env)->GetByteArrayElements(env, riAesIv, NULL);
-    memcpy(streamConfig.remoteInputAesIv, riAesIvBuf, sizeof(streamConfig.remoteInputAesIv));
-    (*env)->ReleaseByteArrayElements(env, riAesIv, riAesIvBuf, JNI_ABORT);
+    if (riAesIvBuf != NULL) {
+        if (riAesIvLen == sizeof(streamConfig.remoteInputAesIv)) {
+            memcpy(streamConfig.remoteInputAesIv, riAesIvBuf, sizeof(streamConfig.remoteInputAesIv));
+        }
+        else {
+            __android_log_print(ANDROID_LOG_ERROR, "moonlight-common-c", "riAesIv is not %zu bytes",
+                                sizeof(streamConfig.remoteInputAesIv));
+        }
+        (*env)->ReleaseByteArrayElements(env, riAesIv, riAesIvBuf, JNI_ABORT);
+    }
+    else {
+        __android_log_print(ANDROID_LOG_ERROR, "moonlight-common-c", "Failed to get riAesIv elements");
+    }
 
     BridgeVideoRendererCallbacks.capabilities = videoCapabilities;
 
