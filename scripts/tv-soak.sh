@@ -44,23 +44,22 @@ ADB=(adb -s "$SERIAL")
 
 "${ADB[@]}" shell dumpsys media.player > "$OUT/media-player.txt" 2>&1 || true
 
-# The upstream client is com.limelight; the fork's release build is
-# com.limelight.unofficial and debug is com.limelight.debug.
-CLIENT_PID=$("${ADB[@]}" shell pidof com.limelight.unofficial 2>/dev/null | tr -d '\r' | awk '{print $1}')
-[ -n "$CLIENT_PID" ] || CLIENT_PID=$("${ADB[@]}" shell pidof com.limelight 2>/dev/null | tr -d '\r' | awk '{print $1}')
-[ -n "$CLIENT_PID" ] || CLIENT_PID=$("${ADB[@]}" shell pidof com.limelight.debug 2>/dev/null | tr -d '\r' | awk '{print $1}')
+# Resolve the client PID for the Omascreencast application id (both build
+# types share it).
+CLIENT_PID=$("${ADB[@]}" shell pidof tech.alatcerdas.omascreencast_tv 2>/dev/null | tr -d '\r' | awk '{print $1}')
 if [ -z "$CLIENT_PID" ]; then
-  echo "no Moonlight process found; start the stream first" >&2
+  echo "no Omascreencast process found; start the stream first" >&2
   exit 1
 fi
 echo "client_pid=$CLIENT_PID" >> "$OUT/run.txt"
 
 "${ADB[@]}" logcat -c
 # Run logcat in the background for the whole soak; --pid is not available on
-# every Android 14 build, so filter on the Moonlight log tags instead.
+# every Android 14 build, so filter on the app's actual log tags instead:
+# LimeLog writes through java.util.logging (tag = logger name) and the
+# moonlight-core native library logs under its own tag.
 "${ADB[@]}" logcat -v threadtime \
-  Moonlight/Video:V Moonlight/VideoDecoderRenderer:V Moonlight/VDecoder:V \
-  Moonlight/Performance:V Moonlight/Crash:V '*:S' > "$OUT/logcat.txt" 2>&1 &
+  com.limelight.LimeLog:V moonlight-common-c:V AndroidRuntime:E '*:S' > "$OUT/logcat.txt" 2>&1 &
 LOGCAT_PID=$!
 trap 'kill "$LOGCAT_PID" 2>/dev/null || true' EXIT
 
@@ -80,7 +79,7 @@ trap 'kill "$LOGCAT_PID" 2>/dev/null || true' EXIT
           | tr -d '\r' | awk '{print $2}' | paste -sd '\t')
     PSS=$("${ADB[@]}" shell dumpsys meminfo "$CLIENT_PID" 2>/dev/null \
           | tr -d '\r' | awk '/TOTAL PSS:/{print $3}')
-    FRAMES=$("${ADB[@]}" shell dumpsys gfxinfo com.limelight.unofficial framestats 2>/dev/null \
+    FRAMES=$("${ADB[@]}" shell dumpsys gfxinfo tech.alatcerdas.omascreencast_tv framestats 2>/dev/null \
              | tr -d '\r' | awk '/Total frames rendered:/{print $4}')
     printf '%s\t%s\t%s\t%s\t%s\t%s\n' \
       "$ELAPSED" "${RSS:-0}" "${PSS:-0}" "${FRAMES:-0}" "${MEM:-0}" "${TICKS:-0}"
