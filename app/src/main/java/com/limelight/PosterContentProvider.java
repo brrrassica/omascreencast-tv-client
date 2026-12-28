@@ -53,11 +53,33 @@ public class PosterContentProvider extends ContentProvider {
         }
         String appId = segments.get(APP_ID_PATH_INDEX);
         String uuid = segments.get(COMPUTER_UUID_PATH_INDEX);
-        File file = mDiskAssetLoader.getFile(uuid, Integer.parseInt(appId));
+
+        // These segments are parsed on a Binder thread: an uncaught
+        // NumberFormatException here kills the app process, and unchecked
+        // path components could flow into cache file path construction.
+        // Anything malformed is simply a missing file to the caller.
+        if (!isValidSegment(uuid) || !isValidSegment(appId)) {
+            throw new FileNotFoundException();
+        }
+
+        int parsedAppId;
+        try {
+            parsedAppId = Integer.parseInt(appId);
+        } catch (NumberFormatException e) {
+            throw new FileNotFoundException();
+        }
+
+        File file = mDiskAssetLoader.getFile(uuid, parsedAppId);
         if (file.exists()) {
             return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY);
         }
         throw new FileNotFoundException();
+    }
+
+    private static boolean isValidSegment(String segment) {
+        return segment != null && !segment.isEmpty() &&
+                !segment.contains("/") && !segment.contains("\\") &&
+                !segment.contains("..");
     }
 
     @Override
