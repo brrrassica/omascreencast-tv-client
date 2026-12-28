@@ -602,7 +602,13 @@ public class NvHTTP {
         // ServerCodecModeSupport wasn't present on old GFE versions
         String str = getXmlString(serverInfo, "ServerCodecModeSupport", false);
         if (str != null) {
-            return Long.parseLong(str);
+            try {
+                return Long.parseLong(str);
+            } catch (NumberFormatException e) {
+                // Malformed value: treat like missing data. Callers (NvConnection.startApp)
+                // already handle 0 as "no codec support reported" by falling back to SDR.
+                return 0;
+            }
         } else {
             return 0;
         }
@@ -655,6 +661,12 @@ public class NvHTTP {
         } catch (IOException e) {
             e.printStackTrace();
             return DEFAULT_HTTPS_PORT;
+        } catch (NumberFormatException e) {
+            // A present but corrupt HttpPort value behaves like a missing field: fall back to
+            // the well-known default port. Returning 0 would be worse, since it would produce
+            // an invalid HttpUrl. Polling callers (tryPollIp) only catch IO/parse exceptions,
+            // so an unguarded NumberFormatException here would kill the polling thread.
+            return DEFAULT_HTTPS_PORT;
         }
     }
 
@@ -668,6 +680,11 @@ public class NvHTTP {
             return baseUrlHttp.port();
         } catch (IOException e) {
             e.printStackTrace();
+            return baseUrlHttp.port();
+        } catch (NumberFormatException e) {
+            // A present but corrupt ExternalPort value behaves like a missing field: use the
+            // port we reached the host on. Polling callers (tryPollIp) only catch IO/parse
+            // exceptions, so an unguarded NumberFormatException here would kill the thread.
             return baseUrlHttp.port();
         }
     }
