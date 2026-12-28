@@ -31,7 +31,9 @@ public class Dialog implements Runnable {
     {
         synchronized (rundownDialogs) {
             for (Dialog d : rundownDialogs) {
-                if (d.alert.isShowing()) {
+                // d.alert can be null if closeDialogs() races the posted run() that
+                // would have created and shown the dialog.
+                if (d.alert != null && d.alert.isShowing()) {
                     d.alert.dismiss();
                 }
             }
