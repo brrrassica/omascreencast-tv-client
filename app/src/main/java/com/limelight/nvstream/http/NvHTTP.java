@@ -1,6 +1,7 @@
 package com.limelight.nvstream.http;
 
 import android.os.Build;
+import android.os.Debug;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -73,8 +74,12 @@ public class NvHTTP {
     public static final int LONG_CONNECTION_TIMEOUT = 5000;
     public static final int READ_TIMEOUT = 7000;
 
-    // Print URL and content to logcat on debug builds
-    private static boolean verbose = BuildConfig.HTTP_VERBOSE;
+    // Print URL and content to logcat only while a debugger is attached. The shipped
+    // artifact is a debug build (android:debuggable=true), so HTTP_VERBOSE alone would
+    // still enable full request/response body logging (including pairing PIN context
+    // and rikey AES keys in launch URLs) on published builds. Requiring a live
+    // debugging session ensures this never happens on a shipped build.
+    private static boolean verbose = BuildConfig.HTTP_VERBOSE && Debug.isDebuggerConnected();
 
     private HttpUrl baseUrlHttp;
 
