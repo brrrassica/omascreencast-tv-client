@@ -7,9 +7,12 @@ playing, then aggregates everything into a report with
 
 Most probes are read-only (`dumpsys --latency`, `/proc`, `ping`, `logcat`),
 but `sample.sh` also toggles SurfaceFlinger instrumentation for the window:
-`--timestats -clear -enable` at start and `-disable` at the end. That is a
-small observer effect on SF frame accounting only; it does not modify the
-stream itself, so it is safe to run while someone is playing.
+`--timestats -clear -enable` at start and `-disable` at the end. Both toggles
+run through the same bounded, failure-counted `adb shell` wrapper as every
+other TV probe, so the whole-window dump really reflects the instrumented
+window (and is covered by the failure accounting below). That is a small
+observer effect on SF frame accounting only; it does not modify the stream
+itself, so it is safe to run while someone is playing.
 
 ## Usage
 
@@ -75,10 +78,12 @@ error instead of a traceback.
   `INCOMPLETE/STALE` banner and reports no sampling window; treat all
   metrics in such a report with caution.
 - **`adb-failures=N`**: written to `run-info.txt` when adb calls visibly
-  failed during the run (device offline / `error:` output, or a call that
-  returned nothing with a failed adb exit code). A remote command that
-  merely exits nonzero *with* output (e.g. `pidof` finding no process) is
-  **not** an adb failure. `aggregate.py` surfaces this counter in the
-  report's Events section when N > 0.
+  failed during the run — `error:` / `device offline` output, host adb
+  wording like `adb: device '...' not found` or
+  `no devices/emulators found`, or a call that returned nothing with an
+  adb-level exit code other than 0/1 (device dropped, timed out). A remote
+  command that exits 1 with **no output** (e.g. `pidof` finding no
+  process) is **not** an adb failure. `aggregate.py` surfaces this counter
+  in the report's Events section when N > 0.
 - **`samples=N`**: `run-info.txt` also records how many 2 s sampling cycles
   completed; `aggregate.py` flags `samples=0` in the Events section.
