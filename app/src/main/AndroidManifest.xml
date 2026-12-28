@@ -164,10 +164,10 @@
 
         <service
             android:name=".discovery.DiscoveryService"
-            android:label="mDNS PC Auto-Discovery Service" />
+            android:label="@string/discovery_service_label" />
         <service
             android:name=".computers.ComputerManagerService"
-            android:label="Computer Management Service" />
+            android:label="@string/computer_manager_service_label" />
 
         <activity
             android:name=".HelpActivity"

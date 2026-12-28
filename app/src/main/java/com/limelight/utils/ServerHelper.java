@@ -136,9 +136,7 @@ public class ServerHelper {
                     }
                 } catch (HostHttpResponseException e) {
                     if (e.getErrorCode() == 599) {
-                        message = "This session wasn't started by this device," +
-                                " so it cannot be quit. End streaming on the original " +
-                                "device or the PC itself. (Error code: "+e.getErrorCode()+")";
+                        message = parent.getResources().getString(R.string.quit_fail_not_owner, e.getErrorCode());
                     }
                     else {
                         message = e.getMessage();
