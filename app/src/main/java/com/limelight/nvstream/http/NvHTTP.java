@@ -302,7 +302,15 @@ public class NvHTTP {
         // 0xFFFFFFFF, which will cause Integer.parseInt() to throw a NumberFormatException due
         // to exceeding Integer.MAX_VALUE. We'll get the desired error code of -1 by just casting
         // the resulting long into an int.
-        int statusCode = (int)Long.parseLong(xpp.getAttributeValue(XmlPullParser.NO_NAMESPACE, "status_code"));
+        int statusCode;
+        try {
+            statusCode = (int)Long.parseLong(xpp.getAttributeValue(XmlPullParser.NO_NAMESPACE, "status_code"));
+        } catch (NumberFormatException e) {
+            // A malformed server can omit or corrupt the status_code attribute. Callers only
+            // know how to handle HostHttpResponseException, so translate the parse failure
+            // into that instead of letting the NumberFormatException kill polling threads.
+            throw new HostHttpResponseException(-1, "Malformed status_code attribute in host response");
+        }
         if (statusCode != 200) {
             String statusMsg = xpp.getAttributeValue(XmlPullParser.NO_NAMESPACE, "status_message");
             if (statusCode == -1 && "Invalid".equals(statusMsg)) {
@@ -556,7 +564,12 @@ public class NvHTTP {
         // MaxLumaPixelsH264 wasn't present on old GFE versions
         String str = getXmlString(serverInfo, "MaxLumaPixelsH264", false);
         if (str != null) {
-            return Long.parseLong(str);
+            try {
+                return Long.parseLong(str);
+            } catch (NumberFormatException e) {
+                // Malformed value: treat like missing data
+                return 0;
+            }
         } else {
             return 0;
         }
@@ -566,7 +579,12 @@ public class NvHTTP {
         // MaxLumaPixelsHEVC wasn't present on old GFE versions
         String str = getXmlString(serverInfo, "MaxLumaPixelsHEVC", false);
         if (str != null) {
-            return Long.parseLong(str);
+            try {
+                return Long.parseLong(str);
+            } catch (NumberFormatException e) {
+                // Malformed value: treat like missing data
+                return 0;
+            }
         } else {
             return 0;
         }
@@ -615,7 +633,13 @@ public class NvHTTP {
         // has the semantics that its name would indicate. To contain the effects of this change as much
         // as possible, we'll force the current game to zero if the server isn't in a streaming session.
         if (getXmlString(serverInfo, "state", true).endsWith("_SERVER_BUSY")) {
-            return Integer.parseInt(getXmlString(serverInfo, "currentgame", true));
+            try {
+                return Integer.parseInt(getXmlString(serverInfo, "currentgame", true));
+            } catch (NumberFormatException e) {
+                // A malformed server can send a non-numeric currentgame value. Treat it like
+                // an idle server (the non-busy path above), since 0 means "no current game".
+                return 0;
+            }
         }
         else {
             return 0;
@@ -788,8 +812,15 @@ public class NvHTTP {
             throw new IllegalArgumentException("Malformed server version field: "+serverVersion);
         }
         int[] ret = new int[serverVersionSplit.length];
-        for (int i = 0; i < ret.length; i++) {
-            ret[i] = Integer.parseInt(serverVersionSplit[i]);
+        try {
+            for (int i = 0; i < ret.length; i++) {
+                ret[i] = Integer.parseInt(serverVersionSplit[i]);
+            }
+        } catch (NumberFormatException e) {
+            // A malformed server can send a non-numeric version component. Translate the
+            // parse failure into the same exception the missing/malformed field paths
+            // above throw, which callers already handle.
+            throw new IllegalArgumentException("Malformed server version field: "+serverVersion);
         }
         return ret;
     }
