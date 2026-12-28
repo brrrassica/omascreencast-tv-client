@@ -15,7 +15,11 @@
         android:layout_alignParentEnd="true"
         android:layout_alignParentBottom="true"
         android:layout_below="@+id/appListText"/>
-    
+
+    <include
+        layout="@layout/no_apps_found_layout"
+        android:id="@+id/no_apps_found_layout"/>
+
     <TextView
         android:id="@+id/appListText"
         android:layout_width="wrap_content"

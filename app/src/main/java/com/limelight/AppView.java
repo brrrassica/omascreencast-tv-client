@@ -52,6 +52,7 @@ import org.xmlpull.v1.XmlPullParserException;
 
 public class AppView extends Activity implements AdapterFragmentCallbacks {
     private AppGridAdapter appGridAdapter;
+    private TextView noAppsFoundLayout;
     private String uuidString;
     private ShortcutHelper shortcutHelper;
 
@@ -328,6 +329,11 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
         TextView label = findViewById(R.id.appListText);
         setTitle(computerName);
         label.setText(computerName);
+
+        // Empty state shown when the PC reports zero apps (mirrors how
+        // PcView toggles no_pc_found_layout)
+        noAppsFoundLayout = findViewById(R.id.no_apps_found_layout);
+        noAppsFoundLayout.setVisibility(View.GONE);
 
         // Bind to the computer manager service
         bindService(new Intent(this, ComputerManagerService.class), serviceConnection,
@@ -630,6 +636,14 @@ public class AppView extends Activity implements AdapterFragmentCallbacks {
 
                 if (updated) {
                     appGridAdapter.notifyDataSetChanged();
+                }
+
+                // Show the empty state if the PC has no apps at all
+                if (appGridAdapter.getCount() == 0) {
+                    noAppsFoundLayout.setVisibility(View.VISIBLE);
+                }
+                else {
+                    noAppsFoundLayout.setVisibility(View.GONE);
                 }
             }
         });

@@ -38,7 +38,9 @@ import android.content.res.Configuration;
 import android.opengl.GLSurfaceView;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.preference.PreferenceManager;
 import android.view.ContextMenu;
 import android.view.Menu;
@@ -51,6 +53,7 @@ import android.widget.AdapterView;
 import android.widget.AdapterView.OnItemClickListener;
 import android.widget.ImageButton;
 import android.widget.RelativeLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.AdapterView.AdapterContextMenuInfo;
 
@@ -61,6 +64,7 @@ import javax.microedition.khronos.opengles.GL10;
 
 public class PcView extends Activity implements AdapterFragmentCallbacks {
     private RelativeLayout noPcFoundLayout;
+    private TextView searchingText, notFoundText;
     private PcGridAdapter pcGridAdapter;
     private ShortcutHelper shortcutHelper;
     private ComputerManagerService.ComputerManagerBinder managerBinder;
@@ -172,13 +176,49 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
             .commitAllowingStateLoss();
 
         noPcFoundLayout = findViewById(R.id.no_pc_found_layout);
+        searchingText = findViewById(R.id.searching_text);
+        notFoundText = findViewById(R.id.not_found_text);
         if (pcGridAdapter.getCount() == 0) {
-            noPcFoundLayout.setVisibility(View.VISIBLE);
+            showPcSearchUi();
         }
         else {
-            noPcFoundLayout.setVisibility(View.INVISIBLE);
+            hidePcSearchUi();
         }
         pcGridAdapter.notifyDataSetChanged();
+    }
+
+    // Grace period before mDNS discovery is considered to have finished with
+    // an empty result, since there is no explicit discovery-complete callback.
+    private static final int PC_SEARCH_GRACE_MS = 10000;
+
+    private final Handler pcSearchHandler = new Handler(Looper.getMainLooper());
+
+    private final Runnable pcSearchFinishedRunnable = new Runnable() {
+        @Override
+        public void run() {
+            // If discovery has had its chance and we still have zero PCs,
+            // stop claiming we're searching and show the not-found state.
+            if (pcGridAdapter.getCount() == 0) {
+                searchingText.setVisibility(View.GONE);
+                notFoundText.setVisibility(View.VISIBLE);
+            }
+        }
+    };
+
+    private void showPcSearchUi() {
+        searchingText.setVisibility(View.VISIBLE);
+        notFoundText.setVisibility(View.GONE);
+        noPcFoundLayout.setVisibility(View.VISIBLE);
+        pcSearchHandler.removeCallbacks(pcSearchFinishedRunnable);
+        pcSearchHandler.postDelayed(pcSearchFinishedRunnable, PC_SEARCH_GRACE_MS);
+    }
+
+    private void hidePcSearchUi() {
+        pcSearchHandler.removeCallbacks(pcSearchFinishedRunnable);
+        noPcFoundLayout.setVisibility(View.INVISIBLE);
+        // Restore the searching state for the next search
+        searchingText.setVisibility(View.VISIBLE);
+        notFoundText.setVisibility(View.GONE);
     }
 
     @Override
@@ -292,6 +332,8 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
     @Override
     public void onDestroy() {
         super.onDestroy();
+
+        pcSearchHandler.removeCallbacks(pcSearchFinishedRunnable);
 
         if (managerBinder != null) {
             unbindService(serviceConnection);
@@ -646,8 +688,8 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                 pcGridAdapter.notifyDataSetChanged();
 
                 if (pcGridAdapter.getCount() == 0) {
-                    // Show the "Discovery in progress" view
-                    noPcFoundLayout.setVisibility(View.VISIBLE);
+                    // Show the "Searching for PCs" view again
+                    showPcSearchUi();
                 }
 
                 break;
@@ -676,8 +718,8 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
             // Add a new entry
             pcGridAdapter.addComputer(new ComputerObject(details));
 
-            // Remove the "Discovery in progress" view
-            noPcFoundLayout.setVisibility(View.INVISIBLE);
+            // Remove the "Searching for PCs" view
+            hidePcSearchUi();
         }
 
         // Notify the view that the data has changed
