@@ -169,7 +169,9 @@ public class ShortcutHelper {
             @Override
             public void run() {
                 boolean pinned = false;
-                if (sm.isRequestPinShortcutSupported()) {
+                // sm is only initialized on N_MR1+; guard like the other methods in
+                // this class so we never dereference it on older OS versions.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1 && sm.isRequestPinShortcutSupported()) {
                     Icon appIcon;
 
                     if (iconBits != null) {
