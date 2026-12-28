@@ -20,7 +20,7 @@ import java.util.Locale;
 public class SeekBarPreference extends DialogPreference
 {
     private static final String ANDROID_SCHEMA_URL = "http://schemas.android.com/apk/res/android";
-    private static final String SEEKBAR_SCHEMA_URL = "http://schemas.moonlight-stream.com/apk/res/seekbar";
+    private static final String SEEKBAR_SCHEMA_URL = "http://tech.alatcerdas.omascreencast_tv/apk/res/seekbar";
 
     private SeekBar seekBar;
     private TextView valueText;

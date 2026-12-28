@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:seekbar="http://schemas.moonlight-stream.com/apk/res/seekbar">
+    xmlns:seekbar="http://tech.alatcerdas.omascreencast_tv/apk/res/seekbar">
 
     <!--
       Streamlined TV-only settings for 0.1.0. Everything input-device related
